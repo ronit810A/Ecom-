@@ -379,7 +379,7 @@
 .header-sidebar-flyout::-webkit-scrollbar-thumb {
   border: 1px solid var(--color-background-light);
   border-radius: 999px;
-  background: var(--color-success-light);
+  background: #dcf4e0;
   min-height: 36px;
 }
 
@@ -389,12 +389,6 @@
   margin-block: 4px;
   border-radius: 999px;
   background: var(--color-background-light);
-}
-
-.header-sidebar-nav::-webkit-scrollbar-thumb:hover,
-.header-sidebar-expanded-panel::-webkit-scrollbar-thumb:hover,
-.header-sidebar-flyout::-webkit-scrollbar-thumb:hover {
-  background: var(--color-success);
 }
 
 .header-sidebar-nav::-webkit-scrollbar-button,
