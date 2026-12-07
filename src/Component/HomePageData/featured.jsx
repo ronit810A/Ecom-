@@ -93,7 +93,7 @@ function FeaturedSection() {
       <div className="container">
         <div className="featured-container">
 
-          <div className="row">
+          <div className="row align-items-center">
             <div className="col-lg-5">
               <div className="featured-heading heading">
                 <h3>Featured Categories</h3>

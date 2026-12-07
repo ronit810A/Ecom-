@@ -6,8 +6,10 @@ function Header() {
   return (
     <>
       <SideBarHeader />
-      <HeaderTop />
-      <HeaderNav />
+      <div className="store-header-sticky">
+        <HeaderTop />
+        <HeaderNav />
+      </div>
     </>
   );
 }
