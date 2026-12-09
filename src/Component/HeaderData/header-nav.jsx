@@ -22,7 +22,7 @@ const navigationLinks = [
   { label: "Shop", href: "#shop"},
   { label: "Vendors", href: "#vendors"},
   { label: "Pages", href: "#pages", hasMenu: true },
-  { label: "Blog", href: "#blog", hasMenu: true },
+  { label: "Blog", href: "#blog"},
   { label: "Contact Us", href: "#contact" },
 ];
 
