@@ -2110,8 +2110,8 @@ section.banner-section {
 .news-card-meta {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  justify-content: left;
+  gap: 30px;
   margin-top: 16px;
   color: #8c9ec5;
   font-size: 12px;
