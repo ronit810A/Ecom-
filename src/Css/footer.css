@@ -1,0 +1,103 @@
+
+/* =====================================================================================================
+========================================================================================================
+                           ---///SERVICE-SECTION\\\---
+========================================================================================================
+========================================================================================================*/
+
+.service-section {
+  padding: 0 0 25px;
+}
+
+.service-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.service-card {
+  min-height: 82px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 12px;
+  border: 1px solid #d8dee3;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(64, 92, 145, 0.02);
+}
+
+.service-icon {
+  flex: 0 0 43px;
+  width: 43px;
+  height: 43px;
+  color: #405c91;
+  stroke: #405c91;
+  stroke-width: 9;
+  filter: drop-shadow(0 1px 0 rgba(64, 92, 145, 0.08));
+}
+
+.service-content {
+  min-width: 0;
+}
+
+.service-card h3 {
+  margin: 0 0 4px;
+  color: #405c91;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 24px;
+  white-space: nowrap;
+}
+
+.service-card p {
+  margin: 0;
+  color: #84a4cc;
+  font-size: 14px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+@media (max-width: 1199px) {
+  .service-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .service-section {
+    padding-bottom: 20px;
+  }
+
+  .service-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .service-card {
+    min-height: 76px;
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .service-icon {
+    flex-basis: 36px;
+    width: 36px;
+    height: 36px;
+  }
+
+  .service-card h3 {
+    font-size: 15px;
+    line-height: 20px;
+  }
+
+  .service-card p {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 479px) {
+  .service-grid {
+    grid-template-columns: 1fr;
+  }
+}
