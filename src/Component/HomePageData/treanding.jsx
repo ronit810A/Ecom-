@@ -115,7 +115,9 @@ function TrendingSection() {
     activeFilter === "bestSeller"
       ? trendingProducts.filter((product) => product.bestSeller)
       : activeFilter === "mostViewed"
-        ? [...trendingProducts].sort((first, second) => second.views - first.views)
+        ? [...trendingProducts].sort(
+            (first, second) => second.views - first.views,
+          )
         : activeFilter === "topBrands"
           ? trendingProducts.filter((product) => product.topBrand)
           : trendingProducts;
@@ -148,7 +150,9 @@ function TrendingSection() {
           {visibleProducts.map((product) => (
             <article className="seller-product-card" key={product.name}>
               <div className="seller-product-visual">
-                <span className="seller-product-discount">-{product.discount}%</span>
+                <span className="seller-product-discount">
+                  -{product.discount}%
+                </span>
                 <div className="seller-product-actions">
                   {productActions.map(({ label, Icon }) => (
                     <button
@@ -167,7 +171,10 @@ function TrendingSection() {
               <div className="seller-product-details">
                 <span className="seller-product-brand">{product.brand}</span>
                 <h4>{product.name}</h4>
-                <div className="seller-product-rating" aria-label="Rated 5 out of 5">
+                <div
+                  className="seller-product-rating"
+                  aria-label="Rated 5 out of 5"
+                >
                   <span aria-hidden="true">
                     {Array.from({ length: 5 }, (_, index) => (
                       <FaStar key={index} />

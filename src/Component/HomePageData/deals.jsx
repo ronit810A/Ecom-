@@ -128,7 +128,11 @@ function DealCountdown({ remainingSeconds }) {
   ];
 
   return (
-    <div className="deal-countdown" role="timer" aria-label="Deal time remaining">
+    <div
+      className="deal-countdown"
+      role="timer"
+      aria-label="Deal time remaining"
+    >
       {countdownParts.map(({ label, value }) => (
         <div className="deal-countdown-part" key={label}>
           <span>{String(value).padStart(2, "0")}</span>
@@ -235,10 +239,7 @@ function DealsSection() {
               >
                 {dealsByPrice.map((product) => (
                   <div className="deal-feature-slide" key={product.name}>
-                    <img
-                      src={product.image}
-                      alt={product.name}
-                    />
+                    <img src={product.image} alt={product.name} />
                   </div>
                 ))}
               </Slider>
@@ -253,7 +254,10 @@ function DealsSection() {
             <div className="deal-feature-product">
               <span>{selectedProduct.brand}</span>
               <h4>{selectedProduct.name}</h4>
-              <div className="deal-product-rating" aria-label="Rated 5 out of 5">
+              <div
+                className="deal-product-rating"
+                aria-label="Rated 5 out of 5"
+              >
                 <span aria-hidden="true">
                   {Array.from({ length: 5 }, (_, index) => (
                     <FaStar key={index} />

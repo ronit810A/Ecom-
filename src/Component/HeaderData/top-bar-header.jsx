@@ -75,7 +75,10 @@ function HeaderTop() {
           >
             <img className="header-flag" src={language.flag} alt="" />
             <span>{language.label}</span>
-            <IoMdArrowDropdown className="header-select-icon" aria-hidden="true" />
+            <IoMdArrowDropdown
+              className="header-select-icon"
+              aria-hidden="true"
+            />
           </button>
           {openMenu === "language" && (
             <div className="header-dropdown" role="menu" aria-label="Language">
@@ -111,7 +114,10 @@ function HeaderTop() {
             }
           >
             <span>{currency}</span>
-            <IoMdArrowDropdown className="header-select-icon" aria-hidden="true" />
+            <IoMdArrowDropdown
+              className="header-select-icon"
+              aria-hidden="true"
+            />
           </button>
           {openMenu === "currency" && (
             <div

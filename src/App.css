@@ -3,7 +3,17 @@
 :root {
   --color-primary: #425a8b;
   --color-primary-dark: #344d7e;
-  --color-light-bleu:#20aeda;
+  --color-light-bleu: #20aeda;
+  --color-blue-light: #20aeda;
+  --color-blue-pale: #eaf7fb;
+  --color-accent-pale: #fff3e8;
+  --color-green-pale: #edf8f1;
+  --color-purple-pale: #f2effb;
+  --color-surface: #f7f9fc;
+  --color-text: #30445f;
+  --color-text-muted: #74849a;
+  --color-border-light: #e4eaf0;
+  --color-shadow: rgba(48, 68, 95, 0.1);
   --color-accent: #fd9636;
   --color-danger: #e53935;
   --color-success: #5bc694;
@@ -115,21 +125,20 @@ video {
   border: 0;
   font-size: 100%;
   vertical-align: baseline;
-  
+
   color: var(--color-primary);
 }
 
-
 .heading h3 {
-    font-family: "DM Sans", sans-serif;
-    font-size: 32px;
-    line-height: 41px;
-    font-weight: bold;
+  font-family: "DM Sans", sans-serif;
+  font-size: 32px;
+  line-height: 41px;
+  font-weight: bold;
 }
 
 .heading p {
-    font-family: "DM Sans", sans-serif;
-    font-size: 16px;
-    line-height: 24px;
-    font-weight: 400;
+  font-family: "DM Sans", sans-serif;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
 }

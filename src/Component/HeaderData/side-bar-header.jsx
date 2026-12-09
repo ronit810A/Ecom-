@@ -225,7 +225,8 @@ function SideBarHeader() {
   }, []);
 
   function showFlyout(category) {
-    const sideBarRight = sideBarRef.current?.getBoundingClientRect().right ?? 66;
+    const sideBarRight =
+      sideBarRef.current?.getBoundingClientRect().right ?? 66;
     const flyoutLeft =
       isExpanded && window.innerWidth > 760 ? 400 : sideBarRight;
 
@@ -283,11 +284,7 @@ function SideBarHeader() {
         aria-controls="header-sidebar-expanded"
         onClick={toggleCategories}
       >
-        <img
-          className="header-sidebar-icon"
-          src={categories[0].icon}
-          alt=""
-        />
+        <img className="header-sidebar-icon" src={categories[0].icon} alt="" />
       </button>
       {!isExpanded && (
         <nav className="header-sidebar-nav" aria-label="Product categories">
@@ -321,10 +318,7 @@ function SideBarHeader() {
           aria-label="All categories"
         >
           {categories.slice(1).map((category) => (
-            <div
-              className="header-sidebar-expanded-item"
-              key={category.label}
-            >
+            <div className="header-sidebar-expanded-item" key={category.label}>
               <button
                 className="header-sidebar-category"
                 type="button"
@@ -340,7 +334,10 @@ function SideBarHeader() {
                   alt=""
                 />
                 <span>{category.label}</span>
-                <span className="header-sidebar-category-arrow" aria-hidden="true" />
+                <span
+                  className="header-sidebar-category-arrow"
+                  aria-hidden="true"
+                />
               </button>
               {renderFlyout(category)}
             </div>

@@ -60,7 +60,9 @@ function FooterLinksSection() {
     };
 
     updateBackToTopVisibility();
-    window.addEventListener("scroll", updateBackToTopVisibility, { passive: true });
+    window.addEventListener("scroll", updateBackToTopVisibility, {
+      passive: true,
+    });
     window.addEventListener("resize", updateBackToTopVisibility);
 
     return () => {
@@ -95,7 +97,10 @@ function FooterLinksSection() {
                 <strong>Hours:</strong> 8:00 - 17:00, Mon - Sat
               </p>
             </address>
-            <div className="footer-social-links" aria-label="Social media links">
+            <div
+              className="footer-social-links"
+              aria-label="Social media links"
+            >
               <a href="#facebook" aria-label="Facebook">
                 <FaFacebookF />
               </a>
@@ -112,7 +117,10 @@ function FooterLinksSection() {
           </div>
 
           {footerColumns.map((column) => (
-            <div className="col-6 col-md-4 col-lg-2 footer-link-column" key={column.title}>
+            <div
+              className="col-6 col-md-4 col-lg-2 footer-link-column"
+              key={column.title}
+            >
               <h3>{column.title}</h3>
               <ul>
                 {column.links.map((link) => (
@@ -143,7 +151,10 @@ function FooterLinksSection() {
               </a>
             </div>
             <h4>Secured Payment Gateways</h4>
-            <div className="footer-payment-gateways" aria-label="Payment methods">
+            <div
+              className="footer-payment-gateways"
+              aria-label="Payment methods"
+            >
               <span className="payment visa">VISA</span>
               <span className="payment mastercard">MC</span>
               <span className="payment maestro">Maestro</span>

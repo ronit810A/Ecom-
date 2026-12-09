@@ -7,8 +7,12 @@ function ShopBreadcrumb() {
       <div className="container">
         <nav aria-label="Breadcrumb">
           <ol className="shop-breadcrumb-list">
-            <li><Link to="/">Home</Link></li>
-            <li><span aria-current="page">Shop</span></li>
+            <li>
+              <Link to="/">Home</Link>
+            </li>
+            <li>
+              <span aria-current="page">Shop</span>
+            </li>
           </ol>
         </nav>
       </div>

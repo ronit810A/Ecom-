@@ -21,9 +21,9 @@ const categories = [
 const navigationLinks = [
   { label: "Home", href: "#home" },
   { label: "Shop", href: "/shop" },
-  { label: "Vendors", href: "#vendors"},
+  { label: "Vendors", href: "/vendors" },
   { label: "Pages", href: "#pages", hasMenu: true },
-  { label: "Blog", href: "#blog"},
+  { label: "Blog", href: "#blog" },
   { label: "Contact Us", href: "#contact" },
 ];
 
@@ -61,7 +61,7 @@ function HeaderNav() {
             </>
           );
 
-          return href === "/shop" ? (
+          return href === "/shop" || href === "/vendors" ? (
             <Link to={href} key={label}>
               {linkContent}
             </Link>

@@ -148,7 +148,10 @@ function TopSellingProduct({ product }) {
       <div className="top-selling-product-info">
         <span className="top-selling-product-brand">{product.brand}</span>
         <h4>{product.name}</h4>
-        <div className="top-selling-product-rating" aria-label="Rated 5 out of 5">
+        <div
+          className="top-selling-product-rating"
+          aria-label="Rated 5 out of 5"
+        >
           <span aria-hidden="true">
             {Array.from({ length: 5 }, (_, index) => (
               <FaStar key={index} />
@@ -208,7 +211,10 @@ function TopSellingSection() {
               </div>
             </header>
 
-            <div className="top-selling-slider" aria-label="Top selling products">
+            <div
+              className="top-selling-slider"
+              aria-label="Top selling products"
+            >
               <Slider {...sliderSettings} ref={sliderRef}>
                 {productSlides.map((products, slideIndex) => (
                   <div className="top-selling-slide" key={slideIndex}>
@@ -232,7 +238,11 @@ function TopSellingSection() {
               style={{ backgroundImage: `url(${sellingBannerImage})` }}
             >
               <span className="top-selling-promo-badge">Editor's pick</span>
-              <h3>Smartwatch made<br />for every day</h3>
+              <h3>
+                Smartwatch made
+                <br />
+                for every day
+              </h3>
               <p>Stay active, connected and in control.</p>
             </aside>
           </div>

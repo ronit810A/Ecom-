@@ -8,7 +8,9 @@ function NewsletterSection() {
               <h3>
                 Subscribe &amp; Get <span>10%</span> Discount
               </h3>
-              <p>Get E-mail updates about our latest shop and special offers.</p>
+              <p>
+                Get E-mail updates about our latest shop and special offers.
+              </p>
             </div>
           </div>
 

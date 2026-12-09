@@ -92,7 +92,6 @@ function FeaturedSection() {
     <section className="featured-section">
       <div className="container">
         <div className="featured-container">
-
           <div className="row align-items-center">
             <div className="col-lg-5">
               <div className="featured-heading heading">
@@ -131,13 +130,20 @@ function FeaturedSection() {
 
         <div className="row featured-category-grid">
           {featuredCategories.map((category) => (
-            <div className="col-6 col-lg-3 featured-category-col" key={category.name}>
+            <div
+              className="col-6 col-lg-3 featured-category-col"
+              key={category.name}
+            >
               <article
                 className="featured-category-card"
                 style={{ backgroundColor: category.backgroundColor }}
               >
                 <div className="featured-category-image">
-                  <img src={category.image} alt={category.name} loading="lazy" />
+                  <img
+                    src={category.image}
+                    alt={category.name}
+                    loading="lazy"
+                  />
                 </div>
                 <h4>{category.name}</h4>
                 <button className="featured-category-button" type="button">
@@ -147,7 +153,6 @@ function FeaturedSection() {
             </div>
           ))}
         </div>
-
       </div>
     </section>
   );

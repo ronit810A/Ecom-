@@ -245,6 +245,11 @@ function ShopSection() {
         : [...current, id],
     );
 
+  const goToPage = (nextPage) => {
+    setPage(nextPage);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   return (
     <section className="shop-page-section">
       <div className="container">
@@ -475,7 +480,7 @@ function ShopSection() {
               <nav className="shop-pagination" aria-label="Product pages">
                 <button
                   disabled={page === 1}
-                  onClick={() => setPage((current) => Math.max(1, current - 1))}
+                  onClick={() => goToPage(Math.max(1, page - 1))}
                 >
                   ‹
                 </button>
@@ -484,7 +489,7 @@ function ShopSection() {
                     <button
                       className={page === pageNumber ? "current" : ""}
                       key={pageNumber}
-                      onClick={() => setPage(pageNumber)}
+                      onClick={() => goToPage(pageNumber)}
                     >
                       {pageNumber}
                     </button>
@@ -492,9 +497,7 @@ function ShopSection() {
                 )}
                 <button
                   disabled={page === pageCount}
-                  onClick={() =>
-                    setPage((current) => Math.min(pageCount, current + 1))
-                  }
+                  onClick={() => goToPage(Math.min(pageCount, page + 1))}
                 >
                   ›
                 </button>

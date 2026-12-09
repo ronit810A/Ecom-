@@ -89,7 +89,9 @@ function BannerSection() {
                       <span>10%</span> SALE OFF
                     </span>
                     <h3>Apple Watch Serial 7</h3>
-                    <p>Don&apos;t miss the last<br></br> opportunity.</p>
+                    <p>
+                      Don&apos;t miss the last<br></br> opportunity.
+                    </p>
                     <button className="promo-card-button" type="button">
                       Shop now <span aria-hidden="true">&rsaquo;</span>
                     </button>
@@ -98,9 +100,13 @@ function BannerSection() {
 
                 <article className="promo-card promo-card--devices">
                   <div className="promo-card-content-b">
-                    <span className="promo-card-kicker-b">LATEST COLLECTION</span>
+                    <span className="promo-card-kicker-b">
+                      LATEST COLLECTION
+                    </span>
                     <h3>Apple Devices &amp; Software</h3>
-                    <p>Don&apos;t miss the last <br></br>opportunity.</p>
+                    <p>
+                      Don&apos;t miss the last <br></br>opportunity.
+                    </p>
                     <button className="promo-card-button" type="button">
                       Shop now <span aria-hidden="true">&rsaquo;</span>
                     </button>

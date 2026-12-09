@@ -132,17 +132,16 @@ function SellerSection() {
                     </button>
                   ))}
                 </div>
-                <img
-                  src={product.image}
-                  alt={product.name}
-                  loading="lazy"
-                />
+                <img src={product.image} alt={product.name} loading="lazy" />
               </div>
 
               <div className="seller-product-details">
                 <span className="seller-product-brand">{product.brand}</span>
                 <h4>{product.name}</h4>
-                <div className="seller-product-rating" aria-label="Rated 5 out of 5">
+                <div
+                  className="seller-product-rating"
+                  aria-label="Rated 5 out of 5"
+                >
                   <span aria-hidden="true">
                     {Array.from({ length: 5 }, (_, index) => (
                       <FaStar key={index} />
