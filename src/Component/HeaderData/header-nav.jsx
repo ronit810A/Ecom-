@@ -5,6 +5,7 @@ import {
   FaSyncAlt,
   FaUser,
 } from "react-icons/fa";
+import { Link } from "react-router-dom";
 import logo from "../../assets/logo.svg";
 import "../../Css/header.css";
 
@@ -19,7 +20,7 @@ const categories = [
 
 const navigationLinks = [
   { label: "Home", href: "#home" },
-  { label: "Shop", href: "#shop"},
+  { label: "Shop", href: "/shop" },
   { label: "Vendors", href: "#vendors"},
   { label: "Pages", href: "#pages", hasMenu: true },
   { label: "Blog", href: "#blog"},
@@ -52,12 +53,24 @@ function HeaderNav() {
       </form>
 
       <nav className="store-header-links" aria-label="Main navigation">
-        {navigationLinks.map(({ label, href, hasMenu }) => (
-          <a href={href} key={label}>
-            {label}
-            {hasMenu && <FaChevronDown aria-hidden="true" />}
-          </a>
-        ))}
+        {navigationLinks.map(({ label, href, hasMenu }) => {
+          const linkContent = (
+            <>
+              {label}
+              {hasMenu && <FaChevronDown aria-hidden="true" />}
+            </>
+          );
+
+          return href === "/shop" ? (
+            <Link to={href} key={label}>
+              {linkContent}
+            </Link>
+          ) : (
+            <a href={href} key={label}>
+              {linkContent}
+            </a>
+          );
+        })}
       </nav>
 
       <nav className="store-header-actions" aria-label="Account and shopping">

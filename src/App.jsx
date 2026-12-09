@@ -10,6 +10,7 @@ import Footer from "./layout/footer.jsx";
 
 // Pages
 import Home from "./Pages/home";
+import Shop from "./Pages/shop";
 
 function App() {
   return (
@@ -19,6 +20,7 @@ function App() {
       <Routes>
         {/* Home Page */}
         <Route path="/" element={<Home />} />
+        <Route path="/shop" element={<Shop />} />
       </Routes>
 
       <Footer/>
