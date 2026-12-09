@@ -329,6 +329,7 @@
   line-height: 21px;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 .shop-product-rating {
   display: flex;
