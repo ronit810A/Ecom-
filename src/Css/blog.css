@@ -161,6 +161,23 @@
 }
 
 @media (max-width: 575px) {
+  .blog-controls {
+    width: 100%;
+  }
+
+  .blog-controls p {
+    flex: 0 0 100%;
+  }
+
+  .blog-controls label {
+    flex: 1 1 auto;
+    justify-content: space-between;
+  }
+
+  .blog-controls select {
+    min-width: 0;
+  }
+
   .blog-grid {
     grid-template-columns: 1fr;
   }

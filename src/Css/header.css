@@ -706,85 +706,21 @@
   }
 }
 
-@media (max-width: 760px) {
-  .store-header-nav {
-    --store-header-height: 160px;
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 12px;
-    padding: 10px 16px 10px 64px;
-  }
 
-  .store-header-search {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    width: 100%;
-    min-width: 0;
-  }
+.store-header-menu-toggle {
+  display: none;
+}
 
-  .store-header-search-category {
-    flex-basis: 150px;
-  }
-
-  .store-header-search-category select {
-    font-size: 14px;
-  }
-
-  .store-header-search input {
-    font-size: 12px;
-  }
-
-  .store-header-links {
-    grid-column: 1 / -1;
-    grid-row: 3;
-    height: auto;
-    justify-content: flex-start;
-    flex-wrap: wrap;
-    gap: 4px 12px;
-    overflow: visible;
-  }
-
-  .store-header-links a {
-    font-size: 14px;
-    line-height: 1;
-  }
-
-  .store-header-page-trigger {
-    padding: 13px 6px;
-    font-size: 14px;
-    line-height: 1;
-  }
-
-  .store-header-page-dropdown {
-    top: calc(100% + 4px);
-  }
-
-  .store-header-actions {
-    gap: 13px;
-  }
-
-  .store-header-actions a {
-    font-size: 18px;
-  }
-
-  .header-sidebar-toggle {
-    top: 198px;
-  }
-
-  .header-sidebar-nav {
-    top: 252px;
-  }
-
-  .header-sidebar-expanded-panel,
-  .header-sidebar-flyout {
-    top: 198px;
+@media (max-width: 991px) {
+  .header-sidebar {
+    display: none;
   }
 
   .header-top {
     height: auto;
     min-height: 38px;
-    grid-template-columns: 1fr auto;
-    padding-left: 64px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-inline: 12px;
   }
 
   .header-left a:nth-child(2),
@@ -792,33 +728,107 @@
     display: none;
   }
 
-  .header-sidebar {
-    width: 56px;
+  .store-header-nav {
+    --store-header-height: 0px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "brand actions toggle"
+      "search search search"
+      "links links links";
+    gap: 8px;
+    padding: 8px 12px;
   }
 
-  .header-sidebar-toggle {
-    left: 4px;
+  .store-header-brand {
+    grid-area: brand;
   }
 
-  .header-sidebar-nav {
-    width: 56px;
+  .store-header-brand img {
+    max-width: 100%;
   }
 
-  .header-sidebar-expanded-panel {
-    width: 100vw;
+  .store-header-search {
+    grid-area: search;
+    min-width: 0;
   }
 
-  .header-sidebar-category {
-    min-height: 58px;
-    grid-template-columns: 24px minmax(0, 1fr) 8px;
-    gap: 14px;
-    padding: 0 14px;
-    font-size: 15px;
+  .store-header-search-category {
+    flex-basis: clamp(110px, 35%, 173px);
+    min-width: 0;
   }
 
-  .header-sidebar-link {
-    width: 42px;
+  .store-header-search-category select {
+    text-overflow: ellipsis;
+  }
+
+  .store-header-actions {
+    grid-area: actions;
+    gap: 0;
+  }
+
+  .store-header-actions a,
+  .store-header-menu-toggle {
+    width: 44px;
     height: 44px;
-    flex-basis: 44px;
+    font-size: 17px;
+  }
+
+  .store-header-action-badged span {
+    top: 2px;
+    min-width: 17px;
+    height: 17px;
+    font-size: 10px;
+    line-height: 17px;
+  }
+
+  .store-header-menu-toggle {
+    grid-area: toggle;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-white);
+    color: var(--color-primary);
+  }
+
+  .store-header-links {
+    grid-area: links;
+    display: none;
+    padding: 0;
+    max-height: calc(100dvh - 164px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .store-header-links.is-open {
+    display: block;
+  }
+
+  .store-header-links > a,
+  .store-header-page-trigger {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .store-header-page-menu .store-header-page-dropdown {
+    position: static;
+    width: auto;
+    padding: 0;
+    box-shadow: none;
+  }
+
+  .store-header-page-menu:not(.is-open) .store-header-page-dropdown {
+    display: none;
+  }
+
+  .store-header-links .store-header-page-dropdown a {
+    min-height: 44px;
+    padding-block: 13px;
   }
 }

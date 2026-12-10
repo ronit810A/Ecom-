@@ -91,23 +91,23 @@ function App() {
       <ScrollToHeader />
       <Header />
 
-      <Routes>
-        {/* Home Page */}
-        <Route path="/" element={<Home />} />
-        <Route path="/shop" element={<Shop />} />
-        <Route path="/vendors" element={<Vendors />} />
-        <Route path="/about-us" element={<AboutUs />} />
-        <Route path="/contact-us" element={<ContactUs />} />
-        <Route path="/careers" element={<Careers />} />
-        <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/blog" element={<Blog />} />
-        <Route path="/404" element={<UtilityPage page="/404" />} />
-        <Route path="*" element={<UtilityPage page="/404" />} />
-      </Routes>
-
-      <Footer />
+      <div className="store-content">
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/shop" element={<Shop />} />
+          <Route path="/vendors" element={<Vendors />} />
+          <Route path="/about-us" element={<AboutUs />} />
+          <Route path="/contact-us" element={<ContactUs />} />
+          <Route path="/careers" element={<Careers />} />
+          <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/blog" element={<Blog />} />
+          <Route path="/404" element={<UtilityPage page="/404" />} />
+          <Route path="*" element={<UtilityPage page="/404" />} />
+        </Routes>
+        <Footer />
+      </div>
     </BrowserRouter>
   );
 }

@@ -132,7 +132,6 @@
   font-size: 32px;
   font-weight: bold;
   line-height: 41px;
-  white-space: nowrap;
 }
 
 .newsletter-content h3 span {
@@ -144,7 +143,6 @@
   color: #fff;
   font-size: 20px;
   line-height: 28px;
-  white-space: nowrap;
 }
 
 .newsletter-form {
@@ -193,10 +191,20 @@
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 991px) {
   .newsletter-container {
-    min-height: 220px;
     row-gap: 18px;
+  }
+}
+
+@media (max-width: 767px) {
+  .newsletter-section {
+    padding-block: 40px;
+    background-size: auto 100%;
+  }
+
+  .newsletter-container {
+    min-height: 0;
   }
 
   .newsletter-content {

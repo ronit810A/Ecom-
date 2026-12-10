@@ -143,3 +143,17 @@ video {
   line-height: 24px;
   font-weight: 400;
 }
+
+@media (min-width: 992px) {
+  .store-content {
+    padding-inline-start: 62px;
+  }
+}
+
+@media (max-width: 575px) {
+  .heading h2,
+  .heading h3 {
+    font-size: 25px;
+    line-height: 1.2;
+  }
+}
