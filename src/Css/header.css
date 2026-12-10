@@ -114,6 +114,7 @@
   gap: 0;
   padding: 0 40px;
   box-sizing: border-box;
+  position: relative;
 }
 
 .store-header-links a {
@@ -136,6 +137,69 @@
 .store-header-links svg {
   width: 11px;
   height: 11px;
+}
+
+.store-header-page-menu {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.store-header-page-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 13px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--color-primary);
+  font: inherit;
+  font-size: 18px;
+  line-height: 26px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.store-header-page-trigger:hover,
+.store-header-page-menu:focus-within .store-header-page-trigger {
+  color: var(--color-blue-light);
+}
+
+.store-header-page-dropdown {
+  position: absolute;
+  top: calc(100% + 1px);
+  left: 0;
+  z-index: 60;
+  display: none;
+  width: 220px;
+  padding: 8px 0;
+  border: 1px solid var(--color-border);
+  border-radius: 3px;
+  background: var(--color-white);
+  box-shadow: 0 8px 20px var(--color-shadow);
+}
+
+.store-header-page-menu:hover .store-header-page-dropdown,
+.store-header-page-menu:focus-within .store-header-page-dropdown,
+.store-header-page-menu.is-open .store-header-page-dropdown {
+  display: block;
+}
+
+.store-header-links .store-header-page-dropdown a {
+  display: block;
+  padding: 9px 22px;
+  color: var(--color-primary);
+  font-size: 14px;
+  line-height: 18px;
+  text-decoration: none;
+  transition:
+    color 0.16s ease,
+    background 0.16s ease;
+}
+
+.store-header-links .store-header-page-dropdown a:hover,
+.store-header-links .store-header-page-dropdown a:focus-visible {
+  background: var(--color-background-light);
+  color: var(--color-blue-light);
 }
 
 .store-header-actions {
@@ -673,15 +737,26 @@
   .store-header-links {
     grid-column: 1 / -1;
     grid-row: 3;
-    height: 24px;
+    height: auto;
     justify-content: flex-start;
-    gap: 22px;
-    overflow-x: auto;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    overflow: visible;
   }
 
   .store-header-links a {
     font-size: 14px;
     line-height: 1;
+  }
+
+  .store-header-page-trigger {
+    padding: 13px 6px;
+    font-size: 14px;
+    line-height: 1;
+  }
+
+  .store-header-page-dropdown {
+    top: calc(100% + 4px);
   }
 
   .store-header-actions {

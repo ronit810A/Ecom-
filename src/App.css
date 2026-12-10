@@ -129,6 +129,7 @@ video {
   color: var(--color-primary);
 }
 
+.heading h2,
 .heading h3 {
   font-family: "DM Sans", sans-serif;
   font-size: 32px;

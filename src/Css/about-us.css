@@ -1,0 +1,487 @@
+/* =====================================================================================================
+========================================================================================================
+                           ---///ABOUT-PAGE-BASE\\\---
+========================================================================================================
+========================================================================================================*/
+.about-page {
+  color: #30445f;
+}
+/* =====================================================================================================
+========================================================================================================
+                           ---///ABOUT-BREADCRUMB\\\---
+========================================================================================================
+========================================================================================================*/
+.about-breadcrumb {
+  border-bottom: 1px solid #edf0f4;
+}
+.about-breadcrumb .col-lg-10 {
+  height: 55px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #8391a5;
+  font-size: 15px;
+}
+.about-breadcrumb a {
+  color: #425a8b;
+  text-decoration: none;
+}
+/* =====================================================================================================
+========================================================================================================
+                           ---///ABOUT-INTRO-SECTION\\\---
+========================================================================================================
+========================================================================================================*/
+.about-intro {
+  padding-top: 78px;
+  padding-bottom: 78px;
+}
+.about-intro-inner {
+  display: grid;
+  grid-template-columns: 1.03fr 0.97fr;
+  gap: 72px;
+  align-items: center;
+}
+/* =====================================================================================================
+========================================================================================================
+                           ---///ABOUT-SECTION-LABELS\\\---
+========================================================================================================
+========================================================================================================*/
+.about-eyebrow {
+  display: inline-block;
+  color: #20aeda;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 1.7px;
+  margin-bottom: 16px;
+}
+.about-intro h1 {
+  font-size: 52px;
+  line-height: 1.12;
+  letter-spacing: -1.7px;
+  margin-bottom: 20px;
+}
+.about-intro-copy > p {
+  color: #78879a;
+  font-size: 16px;
+  line-height: 1.85;
+  margin: 0 0 14px;
+}
+.about-intro-copy .about-lead {
+  color: #425a8b;
+  font-size: 18px;
+  line-height: 1.7;
+  margin-bottom: 20px;
+}
+/* =====================================================================================================
+========================================================================================================
+                           ---///ABOUT-BENEFITS-LIST\\\---
+========================================================================================================
+========================================================================================================*/
+.about-benefits {
+  list-style: none;
+  padding: 4px 0 0;
+  margin: 10px 0 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 13px 18px;
+}
+.about-benefits li {
+  position: relative;
+  padding-left: 24px;
+  font-weight: 600;
+  font-size: 15px;
+}
+.about-benefits li:before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  color: #20aeda;
+  font-weight: 800;
+}
+/* =====================================================================================================
+========================================================================================================
+                           ---///ABOUT-INTRO-IMAGE\\\---
+========================================================================================================
+========================================================================================================*/
+.about-intro-image {
+  position: relative;
+  padding: 0 0 25px 25px;
+}
+.about-intro-image:before {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 76%;
+  height: 78%;
+  border-radius: 20px;
+  background: #eaf7fb;
+}
+.about-intro-image img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 390px;
+  object-fit: cover;
+  border-radius: 18px;
+  background: #f5f7fa;
+}
+.about-intro-image span {
+  position: absolute;
+  right: -12px;
+  bottom: 48px;
+  padding: 15px 20px;
+  border-radius: 10px;
+  background: white;
+  box-shadow: 0 10px 35px #30445f1a;
+  color: #425a8b;
+  font-weight: 700;
+}
+/* =====================================================================================================
+========================================================================================================
+                           ---///ABOUT-STATS-SECTION\\\---
+========================================================================================================
+========================================================================================================*/
+.about-stats {
+  background: #f5f8fb;
+  padding: 36px 0;
+}
+.about-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+.about-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 5px;
+}
+.about-stat-icon,
+.about-contact-icon {
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  display: grid;
+  place-items: center;
+  color: #20aeda;
+  background: #e5f7fc;
+  border-radius: 50%;
+  font-size: 20px;
+}
+.about-stat h2 {
+  font-size: 21px;
+  margin: 0 0 7px;
+}
+.about-stat p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #8190a3;
+  margin: 0;
+}
+/* =====================================================================================================
+========================================================================================================
+                           ---///ABOUT-TEAM-SECTION\\\---
+========================================================================================================
+========================================================================================================*/
+.about-section {
+  padding-top: 84px;
+  padding-bottom: 84px;
+}
+.about-section-heading {
+  text-align: center;
+  max-width: 650px;
+  margin: 0 auto 38px;
+}
+.about-team-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 30px 24px;
+}
+.about-team-card {
+  text-align: center;
+}
+.about-team-card img {
+  width: 100%;
+  aspect-ratio: 1/1;
+  object-fit: cover;
+  border-radius: 12px;
+  background: #f3f6f8;
+  margin-bottom: 16px;
+}
+.about-team-card h3 {
+  font-size: 19px;
+  margin: 0 0 7px;
+}
+.about-team-card p {
+  font-size: 15px;
+  color: #8491a2;
+  margin: 0;
+}
+/* =====================================================================================================
+========================================================================================================
+                           ---///ABOUT-PARTNERS-SECTION\\\---
+========================================================================================================
+========================================================================================================*/
+.about-partners {
+  background: #f5f8fb;
+  padding: 72px 0;
+}
+.about-partners .about-section-heading {
+  margin-bottom: 32px;
+}
+.about-partner-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+.about-partner {
+  height: 85px;
+  background: #fff;
+  border: 1px solid #e8edf2;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+}
+.about-partner img {
+  max-width: 110px;
+  max-height: 40px;
+  object-fit: contain;
+  filter: grayscale(1);
+  opacity: 0.72;
+}
+/* =====================================================================================================
+========================================================================================================
+                           ---///ABOUT-STORES-SECTION\\\---
+========================================================================================================
+========================================================================================================*/
+.about-store-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, auto);
+  grid-auto-flow: column;
+  column-gap: 32px;
+  row-gap: 28px;
+}
+.about-stores-heading {
+  text-align: left;
+  max-width: none;
+  margin: 0 0 28px;
+}
+.about-stores-heading h2 {
+  color: #425a8b;
+  font-size: 42px;
+  line-height: 1.2;
+  margin: 0 0 8px;
+}
+.about-stores-heading p {
+  color: #74849a;
+  font-size: 14px;
+  margin: 0;
+}
+.about-store-card {
+  padding: 0;
+}
+.about-store-card h3 {
+  font-size: 25px;
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 0 0 2px;
+}
+.about-store-card p {
+  font-size: 16px;
+  color: #74849a;
+  line-height: 1.5;
+  margin: 0;
+}
+/* =====================================================================================================
+========================================================================================================
+                           ---///ABOUT-CONTACT-SECTION\\\---
+========================================================================================================
+========================================================================================================*/
+.about-contact {
+  background: #f5f8fb;
+  padding: 72px 0 82px;
+}
+.about-contact-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 32px;
+}
+.about-contact-heading .about-eyebrow {
+  margin-bottom: 10px;
+}
+.about-contact-heading h2 {
+  margin-bottom: 7px;
+}
+.about-contact-heading p {
+  color: #8391a5;
+}
+.about-contact-heading > a {
+  color: #20aeda;
+  text-decoration: none;
+  font-weight: 700;
+}
+.about-contact-heading > a span {
+  font-size: 18px;
+  margin-left: 7px;
+}
+.about-contact-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+.about-contact-card {
+  background: #fff;
+  border: 1px solid #e8edf2;
+  border-radius: 12px;
+  padding: 25px;
+  text-decoration: none;
+  min-height: 190px;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+.about-contact-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 30px #30445f12;
+}
+.about-contact-icon {
+  margin-bottom: 17px;
+}
+.about-contact-card h3 {
+  font-size: 19px;
+  margin: 0 0 8px;
+}
+.about-contact-card p {
+  font-size: 15px;
+  color: #8391a5;
+  margin-bottom: 11px;
+}
+.about-contact-card strong {
+  font-size: 15px;
+  color: #20aeda;
+  line-height: 1.5;
+}
+/* =====================================================================================================
+========================================================================================================
+                           ---///ABOUT-TABLET-RESPONSIVE\\\---
+========================================================================================================
+========================================================================================================*/
+@media (max-width: 991px) {
+  .about-intro {
+    padding-top: 55px;
+    padding-bottom: 55px;
+  }
+  .about-intro-inner {
+    gap: 35px;
+  }
+  .about-stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .about-team-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .about-store-grid {
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: none;
+    grid-auto-flow: row;
+  }
+}
+/* =====================================================================================================
+========================================================================================================
+                           ---///ABOUT-MOBILE-RESPONSIVE\\\---
+========================================================================================================
+========================================================================================================*/
+@media (max-width: 600px) {
+  .about-intro {
+    padding-top: 40px;
+    padding-bottom: 45px;
+  }
+  .about-intro-inner {
+    grid-template-columns: 1fr;
+  }
+  .about-intro h1 {
+    font-size: 42px;
+  }
+  .about-intro-image img {
+    height: 280px;
+  }
+  .about-benefits {
+    grid-template-columns: 1fr;
+  }
+  .about-stats-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .about-stat {
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .about-stat-icon {
+    width: 40px;
+    height: 40px;
+    flex-basis: 40px;
+    font-size: 16px;
+  }
+  .about-stat h2 {
+    font-size: 17px;
+  }
+  .about-stat p {
+    font-size: 13px;
+  }
+  .about-section {
+    padding-top: 55px;
+    padding-bottom: 55px;
+  }
+  .about-team-grid {
+    gap: 22px 14px;
+  }
+  .about-team-card h3 {
+    font-size: 16px;
+  }
+  .about-team-card p {
+    font-size: 13px;
+  }
+  .about-partners,
+  .about-contact {
+    padding: 52px 0;
+  }
+  .about-partner-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .about-store-grid,
+  .about-contact-grid {
+    grid-template-columns: 1fr;
+  }
+  .about-contact-heading {
+    align-items: flex-start;
+    gap: 18px;
+    flex-direction: column;
+  }
+  .about-contact-heading > a {
+    margin-top: 0;
+  }
+  .about-store-grid {
+    grid-template-rows: none;
+    grid-auto-flow: row;
+    row-gap: 22px;
+  }
+  .about-stores-heading h2 {
+    font-size: 32px;
+  }
+}
+
+/* =====================================================================================================
+========================================================================================================
+                           ---///ABOUT-PAGE-FOOTER\\\---
+========================================================================================================
+========================================================================================================*/
+body.about-us footer {
+    padding-top: 50px;
+}
+.about-page {
+  color: #30445f;
+}

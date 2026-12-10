@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import usFlag from "../../assets/us-flag.png";
 import frFlag from "../../assets/fr-flag.png";
 import chFlag from "../../assets/ch-flag.png";
@@ -46,7 +47,7 @@ function HeaderTop() {
     <div className="header-top">
       <nav className="header-left" aria-label="Utility links">
         <a href="#about">About Us</a>
-        <a href="#careers">Careers</a>
+        <Link to="/careers">Careers</Link>
         <a href="#open-shop">Open a shop</a>
       </nav>
 

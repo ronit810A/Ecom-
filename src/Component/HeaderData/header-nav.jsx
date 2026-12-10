@@ -5,6 +5,7 @@ import {
   FaSyncAlt,
   FaUser,
 } from "react-icons/fa";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import logo from "../../assets/logo.svg";
 import "../../Css/header.css";
@@ -19,20 +20,31 @@ const categories = [
 ];
 
 const navigationLinks = [
-  { label: "Home", href: "#home" },
+  { label: "Home", href: "/" },
   { label: "Shop", href: "/shop" },
   { label: "Vendors", href: "/vendors" },
-  { label: "Pages", href: "#pages", hasMenu: true },
-  { label: "Blog", href: "#blog" },
-  { label: "Contact Us", href: "#contact" },
+  { label: "Blog", href: "/blog" },
+  { label: "Contact Us", href: "/contact-us" },
+];
+
+const pageLinks = [
+  { label: "About Us", to: "/about-us" },
+  { label: "Contact Us", to: "/contact-us" },
+  { label: "Careers", to: "/careers" },
+  { label: "Term and Condition", to: "/terms-and-conditions" },
+  { label: "Register", to: "/register" },
+  { label: "Login", to: "/login" },
+  { label: "Error 404", to: "/404" },
 ];
 
 function HeaderNav() {
+  const [pagesOpen, setPagesOpen] = useState(false);
+
   return (
     <header className="store-header-nav">
-      <a className="store-header-brand" href="#home" aria-label="Ecom home">
+      <Link className="store-header-brand" to="/" aria-label="Ecom home">
         <img src={logo} alt="Ecom" />
-      </a>
+      </Link>
 
       <form className="store-header-search" role="search">
         <label className="store-header-search-category">
@@ -53,30 +65,47 @@ function HeaderNav() {
       </form>
 
       <nav className="store-header-links" aria-label="Main navigation">
-        {navigationLinks.map(({ label, href, hasMenu }) => {
-          const linkContent = (
-            <>
-              {label}
-              {hasMenu && <FaChevronDown aria-hidden="true" />}
-            </>
-          );
-
-          return href === "/shop" || href === "/vendors" ? (
-            <Link to={href} key={label}>
-              {linkContent}
-            </Link>
-          ) : (
-            <a href={href} key={label}>
-              {linkContent}
-            </a>
-          );
-        })}
+        {navigationLinks.slice(0, 3).map(({ label, href }) => (
+          <Link to={href} key={label}>
+            {label}
+          </Link>
+        ))}
+        <div className={`store-header-page-menu ${pagesOpen ? "is-open" : ""}`}>
+          <button
+            className="store-header-page-trigger"
+            type="button"
+            aria-expanded={pagesOpen}
+            aria-haspopup="true"
+            onClick={() => setPagesOpen((open) => !open)}
+            onBlur={(event) => {
+              if (
+                !event.currentTarget.parentElement.contains(event.relatedTarget)
+              ) {
+                setPagesOpen(false);
+              }
+            }}
+          >
+            Pages <FaChevronDown aria-hidden="true" />
+          </button>
+          <div className="store-header-page-dropdown">
+            {pageLinks.map(({ label, to }) => (
+              <Link key={to} to={to} onClick={() => setPagesOpen(false)}>
+                {label}
+              </Link>
+            ))}
+          </div>
+        </div>
+        {navigationLinks.slice(3).map(({ label, href }) => (
+          <Link to={href} key={label}>
+            {label}
+          </Link>
+        ))}
       </nav>
 
       <nav className="store-header-actions" aria-label="Account and shopping">
-        <a href="#account" aria-label="Account">
+        <Link to="/login" aria-label="Account">
           <FaUser aria-hidden="true" />
-        </a>
+        </Link>
         <a
           className="store-header-action-badged"
           href="#wishlist"

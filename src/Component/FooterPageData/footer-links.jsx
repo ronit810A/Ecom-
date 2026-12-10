@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   FaArrowUp,
   FaChevronRight,
@@ -125,10 +126,17 @@ function FooterLinksSection() {
               <ul>
                 {column.links.map((link) => (
                   <li key={link}>
-                    <a href={`#${link.toLowerCase().replaceAll(" ", "-")}`}>
-                      <FaChevronRight aria-hidden="true" />
-                      {link}
-                    </a>
+                    {link === "Careers" ? (
+                      <Link to="/careers">
+                        <FaChevronRight aria-hidden="true" />
+                        {link}
+                      </Link>
+                    ) : (
+                      <a href={`#${link.toLowerCase().replaceAll(" ", "-")}`}>
+                        <FaChevronRight aria-hidden="true" />
+                        {link}
+                      </a>
+                    )}
                   </li>
                 ))}
               </ul>
