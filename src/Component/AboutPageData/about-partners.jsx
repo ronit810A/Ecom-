@@ -24,7 +24,7 @@ function AboutPartners() {
       <div className="container">
         <div className="row">
           <div className="col-lg-10 mx-auto">
-        <div className="heading about-section-heading">
+            <div className="heading about-section-heading">
               <span className="about-eyebrow">OUR PARTNERS</span>
               <h2>Trusted by 18,000+ Vendors</h2>
             </div>

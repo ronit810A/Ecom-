@@ -15,6 +15,10 @@ import UtilityPage from "./Pages/utility-page";
 import AboutUs from "./Pages/about-us";
 import ContactUs from "./Pages/contact-us";
 import Careers from "./Pages/careers";
+import Register from "./Pages/register";
+import Login from "./Pages/login";
+import TermsAndConditions from "./Pages/terms-and-conditions";
+import Blog from "./Pages/blog";
 
 const pagePaths = [
   "/",
@@ -32,7 +36,8 @@ const pagePaths = [
 
 function BodyPageClass() {
   const { pathname } = useLocation();
-  const normalizedPath = pathname === "/" ? pathname : pathname.replace(/\/+$/, "");
+  const normalizedPath =
+    pathname === "/" ? pathname : pathname.replace(/\/+$/, "");
   const pageClass = pagePaths.includes(normalizedPath)
     ? normalizedPath === "/"
       ? "home"
@@ -57,10 +62,33 @@ function BodyPageClass() {
   return null;
 }
 
+function ScrollToHeader() {
+  const { key, hash } = useLocation();
+
+  useEffect(() => {
+    const previousRestoration = window.history.scrollRestoration;
+    window.history.scrollRestoration = "manual";
+
+    return () => {
+      window.history.scrollRestoration = previousRestoration;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (hash) return;
+
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, left: 0, behavior: reduceMotion ? "instant" : "smooth" });
+  }, [key, hash]);
+
+  return null;
+}
+
 function App() {
   return (
     <BrowserRouter>
       <BodyPageClass />
+      <ScrollToHeader />
       <Header />
 
       <Routes>
@@ -71,13 +99,10 @@ function App() {
         <Route path="/about-us" element={<AboutUs />} />
         <Route path="/contact-us" element={<ContactUs />} />
         <Route path="/careers" element={<Careers />} />
-        <Route
-          path="/terms-and-conditions"
-          element={<UtilityPage page="/terms-and-conditions" />}
-        />
-        <Route path="/register" element={<UtilityPage page="/register" />} />
-        <Route path="/login" element={<UtilityPage page="/login" />} />
-        <Route path="/blog" element={<UtilityPage page="/blog" />} />
+        <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/blog" element={<Blog />} />
         <Route path="/404" element={<UtilityPage page="/404" />} />
         <Route path="*" element={<UtilityPage page="/404" />} />
       </Routes>

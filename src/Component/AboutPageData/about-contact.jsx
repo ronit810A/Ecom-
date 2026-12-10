@@ -31,7 +31,7 @@ function AboutContact() {
       <div className="container">
         <div className="row">
           <div className="col-lg-10 mx-auto">
-        <div className="heading about-contact-heading">
+            <div className="heading about-contact-heading">
               <div>
                 <span className="about-eyebrow">GET IN TOUCH</span>
                 <h2>We'd love to hear from you</h2>

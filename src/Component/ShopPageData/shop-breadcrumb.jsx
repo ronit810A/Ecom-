@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import "../../Css/shop.css";
 
-function ShopBreadcrumb() {
+function ShopBreadcrumb({ currentPage = "Shop" }) {
   return (
     <section className="shop-breadcrumb">
       <div className="container">
@@ -11,7 +11,7 @@ function ShopBreadcrumb() {
               <Link to="/">Home</Link>
             </li>
             <li>
-              <span aria-current="page">Shop</span>
+              <span aria-current="page">{currentPage}</span>
             </li>
           </ol>
         </nav>

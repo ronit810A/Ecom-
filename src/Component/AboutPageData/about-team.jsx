@@ -24,7 +24,7 @@ function AboutTeam() {
       <div className="container">
         <div className="row">
           <div className="col-lg-10 mx-auto">
-      <header className="heading about-section-heading">
+            <header className="heading about-section-heading">
               <span className="about-eyebrow">BEHIND THE BRANDS</span>
               <h2>
                 The people who work at Ecom share the vision and values of our

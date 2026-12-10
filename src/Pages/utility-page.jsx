@@ -12,21 +12,6 @@ const pageCopy = {
     description:
       "Our support team is here to help with orders, products, and marketplace questions.",
   },
-  "/terms-and-conditions": {
-    title: "Term and Condition",
-    description:
-      "Review the terms that apply when browsing and using the Ecom marketplace.",
-  },
-  "/register": {
-    title: "Register",
-    description:
-      "Create an Ecom account to keep track of your shopping and discover more from our vendors.",
-  },
-  "/login": {
-    title: "Login",
-    description:
-      "Sign in to your Ecom account to continue to your shopping experience.",
-  },
   "/blog": {
     title: "Blog",
     description:

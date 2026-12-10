@@ -31,25 +31,31 @@ function ContactCards() {
         <div className="row contact-options-row">
           <div className="col-lg-3">
             <header className="heading contact-options-heading">
-              <h2>We’d love to here<br />from you</h2>
+              <h2>
+                We’d love to here
+                <br />
+                from you
+              </h2>
               <p>Chat with our friendly team</p>
             </header>
           </div>
-          {contactOptions.map(({ icon: Icon, title, description, value, href }) => (
-            <div className="col-lg-3 contact-option-column" key={title}>
-              <a
-                className="contact-option-card"
-                href={href}
-                target={href.startsWith("http") ? "_blank" : undefined}
-                rel={href.startsWith("http") ? "noreferrer" : undefined}
-              >
-                <Icon className="contact-option-icon" aria-hidden="true" />
-                <h3>{title}</h3>
-                <p>{description}</p>
-                <strong>{value}</strong>
-              </a>
-            </div>
-          ))}
+          {contactOptions.map(
+            ({ icon: Icon, title, description, value, href }) => (
+              <div className="col-lg-3 contact-option-column" key={title}>
+                <a
+                  className="contact-option-card"
+                  href={href}
+                  target={href.startsWith("http") ? "_blank" : undefined}
+                  rel={href.startsWith("http") ? "noreferrer" : undefined}
+                >
+                  <Icon className="contact-option-icon" aria-hidden="true" />
+                  <h3>{title}</h3>
+                  <p>{description}</p>
+                  <strong>{value}</strong>
+                </a>
+              </div>
+            ),
+          )}
         </div>
       </div>
     </section>
