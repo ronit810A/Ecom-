@@ -1,6 +1,9 @@
+import { useState } from "react";
+
 function ContactForm() {
+  const [message, setMessage] = useState("");
   return (
-    <section className="contact-form-section">
+    <section id="contact-form" className="contact-form-section">
       <div className="container">
         <div className="row contact-main-row">
           <div className="col-lg-6 contact-form-column">
@@ -8,7 +11,10 @@ function ContactForm() {
               <h2>Contact Us</h2>
               <p>Our team would love to hear from you!</p>
             </header>
-            <form className="contact-form">
+            <form className="contact-form" onSubmit={(event) => {
+              event.preventDefault();
+              setMessage("The contact form is currently unavailable. Please use the email link on this page.");
+            }}>
               <div className="contact-form-fields">
                 <input
                   aria-label="First name"
@@ -47,6 +53,7 @@ function ContactForm() {
               <button className="contact-send-button" type="submit">
                 Send message
               </button>
+              <p role="status">{message}</p>
             </form>
           </div>
           <div className="col-lg-6 contact-map-column">

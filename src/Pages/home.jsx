@@ -10,16 +10,16 @@ import NewsSection from "../Component/HomePageData/news";
 
 import "../Css/home.css";
 
-function Home() {
+function Home({ favorites, toggleFavorite, addToCart }) {
   return (
     <>
       <BannerSection />
       <FeaturedSection />
       <SaleSection />
-      <SellerSection />
-      <DealsSection />
+      <SellerSection favorites={favorites} toggleFavorite={toggleFavorite} addToCart={addToCart} />
+      <DealsSection addToCart={addToCart} />
       <CategorySection />
-      <TrendingSection />
+      <TrendingSection favorites={favorites} toggleFavorite={toggleFavorite} addToCart={addToCart} />
       <TopSellingSection />
       <NewsSection />
     </>

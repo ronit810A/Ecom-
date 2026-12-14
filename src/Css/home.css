@@ -199,6 +199,10 @@ section.banner-section {
   background: #405c91;
 }
 
+:is(.shop-btn, .learn-btn, .featured-category-button, .promo-card-button, .category-promo-button, .category-promo-text-button) {
+  text-decoration: none;
+}
+
 .learn-btn {
   background: transparent;
   border: none;
@@ -714,11 +718,43 @@ section.banner-section {
   margin-bottom: 12px;
 }
 
-.seller-product-visual > img {
+.seller-product-visual img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
+}
+
+.home-product-image-link {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.home-product-image-link img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+:is(.seller-product-card, .deal-product-card, .top-selling-product, .sale-card, .promo-card, .category-promo-card) {
+  position: relative;
+}
+
+:is(.seller-product-card, .deal-product-card, .top-selling-product) :is(h3, h4) .product-name-link::after,
+.home-promo-product-link::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+:is(.seller-add-to-cart, .deal-add-to-cart, .sale-card-link, .sale-card-button, .promo-card-button, .category-promo-button) {
+  position: relative;
+  z-index: 1;
+}
+
+.seller-product-action[aria-pressed="true"] {
+  color: var(--color-danger);
 }
 
 .seller-product-discount {

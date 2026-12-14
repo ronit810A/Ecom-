@@ -46,9 +46,9 @@ function HeaderTop() {
   return (
     <div className="header-top">
       <nav className="header-left" aria-label="Utility links">
-        <a href="#about">About Us</a>
+        <Link to="/about-us">About Us</Link>
         <Link to="/careers">Careers</Link>
-        <a href="#open-shop">Open a shop</a>
+        <Link to="/vendors#open-shop">Open a shop</Link>
       </nav>
 
       <p className="header-promo">

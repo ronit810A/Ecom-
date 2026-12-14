@@ -1,48 +1,35 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  FaArrowUp,
-  FaChevronRight,
-  FaFacebookF,
-  FaInstagram,
-  FaLinkedinIn,
-  FaTwitter,
-} from "react-icons/fa";
-import appStoreImage from "../../assets/appstore.png";
-import googlePlayImage from "../../assets/google-play.png";
+import { FaArrowUp, FaChevronRight } from "react-icons/fa";
 
 const footerColumns = [
   {
-    title: "Make Money with Us",
-    links: [
-      "Mission & Vision",
-      "Our Team",
-      "Careers",
-      "Press & Media",
-      "Advertising",
-      "Testimonials",
-    ],
-  },
-  {
     title: "Company",
     links: [
-      "Our Blog",
-      "Plans & Pricing",
-      "Knowledge Base",
-      "Cookie Policy",
-      "Office Center",
-      "News & Events",
+      ["About Us", "/about-us"],
+      ["Our Team", "/about-us#team"],
+      ["Careers", "/careers"],
+      ["Our Blog", "/blog"],
+      ["Terms and Conditions", "/terms-and-conditions"],
     ],
   },
   {
-    title: "My account",
+    title: "Shopping",
     links: [
-      "FAQs",
-      "Editor Help",
-      "Community",
-      "Live Chatting",
-      "Contact Us",
-      "Support Center",
+      ["Shop", "/shop"],
+      ["Vendors", "/vendors"],
+      ["Compare Products", "/compare"],
+      ["Open a Shop", "/vendors#open-shop"],
+    ],
+  },
+  {
+    title: "My Account",
+    links: [
+      ["Sign In", "/login"],
+      ["Register", "/register"],
+      ["Wishlist", "/wishlist"],
+      ["Cart", "/cart"],
+      ["Contact Us", "/contact-us"],
     ],
   },
 ];
@@ -98,23 +85,7 @@ function FooterLinksSection() {
                 <strong>Hours:</strong> 8:00 - 17:00, Mon - Sat
               </p>
             </address>
-            <div
-              className="footer-social-links"
-              aria-label="Social media links"
-            >
-              <a href="#facebook" aria-label="Facebook">
-                <FaFacebookF />
-              </a>
-              <a href="#instagram" aria-label="Instagram">
-                <FaInstagram />
-              </a>
-              <a href="#twitter" aria-label="Twitter">
-                <FaTwitter />
-              </a>
-              <a href="#linkedin" aria-label="LinkedIn">
-                <FaLinkedinIn />
-              </a>
-            </div>
+            <Link to="/contact-us#contact-form">Contact our team</Link>
           </div>
 
           {footerColumns.map((column) => (
@@ -124,19 +95,12 @@ function FooterLinksSection() {
             >
               <h3>{column.title}</h3>
               <ul>
-                {column.links.map((link) => (
-                  <li key={link}>
-                    {link === "Careers" ? (
-                      <Link to="/careers">
-                        <FaChevronRight aria-hidden="true" />
-                        {link}
-                      </Link>
-                    ) : (
-                      <a href={`#${link.toLowerCase().replaceAll(" ", "-")}`}>
-                        <FaChevronRight aria-hidden="true" />
-                        {link}
-                      </a>
-                    )}
+                {column.links.map(([label, to]) => (
+                  <li key={label}>
+                    <Link to={to}>
+                      <FaChevronRight aria-hidden="true" />
+                      {label}
+                    </Link>
                   </li>
                 ))}
               </ul>
@@ -144,21 +108,7 @@ function FooterLinksSection() {
           ))}
 
           <div className="col-12 col-md-6 col-lg-3 footer-app-column">
-            <h3>App &amp; Payment</h3>
-            <p>
-              Download our Apps and get extra 15%
-              <br />
-              Discount on your first Order..!
-            </p>
-            <div className="footer-app-links">
-              <a href="#app-store" aria-label="Download on the App Store">
-                <img src={appStoreImage} alt="Available on the App Store" />
-              </a>
-              <a href="#google-play" aria-label="Get it on Google Play">
-                <img src={googlePlayImage} alt="Get it on Google Play" />
-              </a>
-            </div>
-            <h4>Secured Payment Gateways</h4>
+            <h3>Payment Methods</h3>
             <div
               className="footer-payment-gateways"
               aria-label="Payment methods"

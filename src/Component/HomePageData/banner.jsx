@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+import ProductLink from "../ProductPageData/product-link";
 import React from "react";
 import SliderModule from "react-slick";
 import "slick-carousel/slick/slick.css";
@@ -15,6 +17,7 @@ const slides = [
     description:
       "Curabitur id lectus in felis hendrerit efficitur quis quis lectus. Donec sollicitudin elit eu ipsum maximus blandit. Curabitur blandit tempus consectetur.",
     slideClass: "hero-slide-a",
+    category: "Phones & Tablets",
   },
   {
     subtitle: "Trending Now",
@@ -23,6 +26,7 @@ const slides = [
     description:
       "Curabitur id lectus in felis hendrerit efficitur quis quis lectus. Donec sollicitudin elit eu ipsum maximus blandit. Curabitur blandit tempus consectetur.",
     slideClass: "hero-slide-b",
+    category: "Computers",
   },
   {
     subtitle: "Top Sale This Month",
@@ -31,6 +35,7 @@ const slides = [
     description:
       "Curabitur id lectus in felis hendrerit efficitur quis quis lectus. Donec sollicitudin elit eu ipsum maximus blandit. Curabitur blandit tempus consectetur.",
     slideClass: "hero-slide-c",
+    category: "Gaming",
   },
 ];
 function BannerSection() {
@@ -70,9 +75,9 @@ function BannerSection() {
                             </div>
                           </div>
                           <div className="hero-buttons">
-                            <button className="shop-btn">Shop now</button>
+                            <Link className="shop-btn" to={`/shop?category=${encodeURIComponent(item.category)}`}>Shop now</Link>
 
-                            <button className="learn-btn">Learn more</button>
+                            <Link className="learn-btn" to="/about-us">Learn more</Link>
                           </div>
                         </div>
                       </div>
@@ -88,13 +93,13 @@ function BannerSection() {
                     <span className="promo-card-kicker">
                       <span>10%</span> SALE OFF
                     </span>
-                    <h3>Apple Watch Serial 7</h3>
+                    <h3><ProductLink id={501} className="home-promo-product-link">Apple Watch Series 7</ProductLink></h3>
                     <p>
                       Don&apos;t miss the last<br></br> opportunity.
                     </p>
-                    <button className="promo-card-button" type="button">
+                    <ProductLink id={501} className="promo-card-button">
                       Shop now <span aria-hidden="true">&rsaquo;</span>
-                    </button>
+                    </ProductLink>
                   </div>
                 </article>
 
@@ -107,9 +112,9 @@ function BannerSection() {
                     <p>
                       Don&apos;t miss the last <br></br>opportunity.
                     </p>
-                    <button className="promo-card-button" type="button">
+                    <Link className="promo-card-button" to="/shop?brand=Apple">
                       Shop now <span aria-hidden="true">&rsaquo;</span>
-                    </button>
+                    </Link>
                   </div>
                 </article>
               </div>

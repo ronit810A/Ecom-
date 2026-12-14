@@ -1,110 +1,14 @@
+import { dealProducts } from "./home-products";
+import ProductLink from "../ProductPageData/product-link";
+import { formatProductPrice } from "../ShopPageData/shop-products";
 import { useEffect, useRef, useState } from "react";
 import SliderModule from "react-slick";
 import { FaArrowRight, FaStar } from "react-icons/fa";
-import consoleImage from "../../assets/imgsp1.png";
-import appleWatchImage from "../../assets/imgsp6.png";
-import imacCardImage from "../../assets/imgsp3.png";
-import headphonesImage from "../../assets/imgsp4.png";
-import macbookImage from "../../assets/imgsp5.png";
-import featuredDesktopImage from "../../assets/featured01.png";
 
 const Slider = SliderModule.default;
 
-const dealProducts = [
-  {
-    brand: "Sony",
-    name: "PlayStation Console with Wireless Controller",
-    image: consoleImage,
-    price: "$499.99",
-    oldPrice: "$599.99",
-    priceValue: 499.99,
-    available: 200,
-    sold: 150,
-    features: [
-      "Wireless controller included",
-      "Smooth, responsive gameplay",
-      "Made for your entertainment setup",
-    ],
-  },
-  {
-    brand: "Apple",
-    name: "Apple Watch Series 8 GPS Smart Watch",
-    image: appleWatchImage,
-    price: "$530.30",
-    oldPrice: "$560.60",
-    priceValue: 530.3,
-    available: 180,
-    sold: 80,
-    features: [
-      "GPS and health monitoring",
-      "Track daily activity and workouts",
-      "Comfortable all-day fit",
-    ],
-  },
-  {
-    brand: "Apple",
-    name: "iMac Retina 5K Desktop Computer",
-    image: imacCardImage,
-    price: "$2856.30",
-    oldPrice: "$3225.60",
-    priceValue: 2856.3,
-    available: 568,
-    sold: 289,
-    features: [
-      "27-inch Retina 5K display",
-      "Fast, responsive performance",
-      "Designed for work and creativity",
-    ],
-  },
-  {
-    brand: "Philips",
-    name: "Wireless Over-Ear Headphones",
-    image: headphonesImage,
-    price: "$154.03",
-    oldPrice: "$162.50",
-    priceValue: 154.03,
-    available: 230,
-    sold: 110,
-    features: [
-      "Wireless Bluetooth listening",
-      "Soft, cushioned ear cups",
-      "Long-lasting battery",
-    ],
-  },
-  {
-    brand: "Apple",
-    name: "MacBook Air with M1 Chip",
-    image: macbookImage,
-    price: "$999.00",
-    oldPrice: "$1199.00",
-    priceValue: 999,
-    available: 130,
-    sold: 74,
-    features: [
-      "Apple M1 performance",
-      "Lightweight, portable design",
-      "All-day battery life",
-    ],
-  },
-  {
-    brand: "Apple",
-    name: "Professional Desktop Workstation",
-    image: featuredDesktopImage,
-    price: "$3999.00",
-    oldPrice: "$4299.00",
-    priceValue: 3999,
-    available: 45,
-    sold: 12,
-    features: [
-      "Powerful desktop performance",
-      "High-resolution display",
-      "Built for demanding workflows",
-    ],
-  },
-];
-
 const dealsByPrice = [...dealProducts].sort(
-  (first, second) => first.priceValue - second.priceValue,
+  (first, second) => first.price - second.price,
 );
 const initialDealIndex = dealsByPrice.findIndex(
   (product) => product.name === "iMac Retina 5K Desktop Computer",
@@ -143,7 +47,7 @@ function DealCountdown({ remainingSeconds }) {
   );
 }
 
-function DealProductCard({ product, isSelected }) {
+function DealProductCard({ product, isSelected, addToCart }) {
   return (
     <article
       className={`deal-product-card${isSelected ? " deal-product-card--selected" : ""}`}
@@ -151,11 +55,13 @@ function DealProductCard({ product, isSelected }) {
     >
       <div className="deal-product-image">
         <span className="deal-product-discount">-17%</span>
-        <img src={product.image} alt={product.name} loading="lazy" />
+        <ProductLink id={product.id} className="home-product-image-link">
+          <img src={product.image} alt={product.name} loading="lazy" />
+        </ProductLink>
       </div>
       <div className="deal-product-info">
         <span className="deal-product-brand">{product.brand}</span>
-        <h3>{product.name}</h3>
+        <h3><ProductLink id={product.id}>{product.name}</ProductLink></h3>
         <div className="deal-product-rating" aria-label="Rated 5 out of 5">
           <span aria-hidden="true">
             {Array.from({ length: 5 }, (_, index) => (
@@ -165,10 +71,10 @@ function DealProductCard({ product, isSelected }) {
           <small>(65)</small>
         </div>
         <div className="deal-product-prices">
-          <strong>{product.price}</strong>
-          <del>{product.oldPrice}</del>
+          <strong>{formatProductPrice(product.price)}</strong>
+          <del>{formatProductPrice(product.oldPrice)}</del>
         </div>
-        <button className="deal-add-to-cart" type="button">
+        <button className="deal-add-to-cart" type="button" onClick={() => addToCart(product.id)}>
           Add To Cart
         </button>
         <ul className="deal-product-features">
@@ -180,7 +86,7 @@ function DealProductCard({ product, isSelected }) {
   );
 }
 
-function DealsSection() {
+function DealsSection({ addToCart }) {
   const [remainingSeconds, setRemainingSeconds] = useState(86400);
   const [selectedDealIndex, setSelectedDealIndex] = useState(initialDealIndex);
   const featureSliderRef = useRef(null);
@@ -239,7 +145,9 @@ function DealsSection() {
               >
                 {dealsByPrice.map((product) => (
                   <div className="deal-feature-slide" key={product.name}>
-                    <img src={product.image} alt={product.name} />
+                    <ProductLink id={product.id} className="home-product-image-link">
+                      <img src={product.image} alt={product.name} />
+                    </ProductLink>
                   </div>
                 ))}
               </Slider>
@@ -253,7 +161,7 @@ function DealsSection() {
 
             <div className="deal-feature-product">
               <span>{selectedProduct.brand}</span>
-              <h4>{selectedProduct.name}</h4>
+              <h4><ProductLink id={selectedProduct.id}>{selectedProduct.name}</ProductLink></h4>
               <div
                 className="deal-product-rating"
                 aria-label="Rated 5 out of 5"
@@ -266,8 +174,8 @@ function DealsSection() {
                 <small>(65)</small>
               </div>
               <div className="deal-feature-price">
-                <strong>{selectedProduct.price}</strong>
-                <del>{selectedProduct.oldPrice}</del>
+                <strong>{formatProductPrice(selectedProduct.price)}</strong>
+                <del>{formatProductPrice(selectedProduct.oldPrice)}</del>
               </div>
               <div className="deal-price-range">
                 <label htmlFor="deal-price-range">
@@ -283,12 +191,12 @@ function DealsSection() {
                   value={selectedDealIndex}
                   style={{ "--range-progress": `${selectedPriceProgress}%` }}
                   aria-label="Select a deal by price"
-                  aria-valuetext={`${selectedProduct.name}, ${selectedProduct.price}`}
+                  aria-valuetext={`${selectedProduct.name}, ${formatProductPrice(selectedProduct.price)}`}
                   onChange={handlePriceChange}
                 />
                 <div className="deal-price-range-labels">
-                  <span>{dealsByPrice[0].price}</span>
-                  <span>{dealsByPrice[dealsByPrice.length - 1].price}</span>
+                  <span>{formatProductPrice(dealsByPrice[0].price)}</span>
+                  <span>{formatProductPrice(dealsByPrice[dealsByPrice.length - 1].price)}</span>
                 </div>
               </div>
               <ul className="deal-product-features">
@@ -304,6 +212,7 @@ function DealsSection() {
               <DealProductCard
                 key={product.name}
                 product={product}
+                addToCart={addToCart}
                 isSelected={product === selectedProduct}
               />
             ))}

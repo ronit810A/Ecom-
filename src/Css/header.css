@@ -105,6 +105,27 @@
   opacity: 1;
 }
 
+.store-header-search-submit {
+  display: grid;
+  place-items: center;
+  flex: 0 0 38px;
+  border: 0;
+  background: var(--color-surface);
+  color: var(--color-primary);
+}
+
+.store-header-search-submit:hover,
+.store-header-search-submit:focus-visible {
+  background: var(--color-blue-pale);
+}
+
+#open-shop,
+#contact-form,
+#team,
+#stores {
+  scroll-margin-top: 140px;
+}
+
 .store-header-links {
   flex: 1;
   min-width: 0;

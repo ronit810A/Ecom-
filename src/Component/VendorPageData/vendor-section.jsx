@@ -227,11 +227,11 @@ function VendorSection() {
         <div className="vendors-cta-row">
           <p>Find your favorite store and explore its latest collection.</p>
           <div className="vendors-cta-actions">
-            <a href="mailto:support@example.com">Support ticket</a>
-            <a href="mailto:partners@example.com">Become an affiliate</a>
-            <a className="vendors-open-shop" href="mailto:partners@example.com">
+            <Link to="/contact-us#contact-form">Support ticket</Link>
+            <Link to="/contact-us#contact-form">Become an affiliate</Link>
+            <Link id="open-shop" className="vendors-open-shop" to="/contact-us#contact-form">
               Open a shop <FiArrowRight />
-            </a>
+            </Link>
           </div>
         </div>
 
@@ -397,9 +397,9 @@ function VendorSection() {
             Join our growing community of independent sellers and reach more
             customers.
           </p>
-          <a href="mailto:partners@example.com">
+          <Link to="/contact-us#contact-form">
             Become a vendor <FiArrowRight />
-          </a>
+          </Link>
         </div>
       </div>
     </section>

@@ -7,18 +7,20 @@ import {
   FaTimes,
   FaUser,
 } from "react-icons/fa";
+import { FiSearch } from "react-icons/fi";
 import { useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import logo from "../../assets/logo.svg";
 import "../../Css/header.css";
 
 const categories = [
   "All categories",
-  "Computers & Accessories",
-  "Cell Phones",
-  "Gaming Gadgets",
-  "Smart watches",
-  "Headphones",
+  "Computers",
+  "Phones & Tablets",
+  "Gaming",
+  "Wearables",
+  "TV & Audio",
+  "Cameras",
 ];
 
 const navigationLinks = [
@@ -39,7 +41,8 @@ const pageLinks = [
   { label: "Error 404", to: "/404" },
 ];
 
-function HeaderNav() {
+function HeaderNav({ wishlistCount, cartCount }) {
+  const navigate = useNavigate();
   const [pagesOpen, setPagesOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuToggle = useRef(null);
@@ -73,12 +76,21 @@ function HeaderNav() {
         {menuOpen ? <FaTimes aria-hidden="true" /> : <FaBars aria-hidden="true" />}
       </button>
 
-      <form className="store-header-search" role="search">
+      <form className="store-header-search" role="search" onSubmit={(event) => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        const params = new URLSearchParams();
+        const query = data.get("q").trim();
+        if (query) params.set("q", query);
+        if (data.get("category")) params.set("category", data.get("category"));
+        navigate({ pathname: "/shop", search: params.toString() });
+        closeMenu();
+      }}>
         <label className="store-header-search-category">
           <span className="visually-hidden">Search category</span>
-          <select defaultValue={categories[0]}>
+          <select name="category" defaultValue="">
             {categories.map((category) => (
-              <option key={category}>{category}</option>
+              <option key={category} value={category === categories[0] ? "" : category}>{category}</option>
             ))}
           </select>
           <FaChevronDown aria-hidden="true" />
@@ -89,6 +101,9 @@ function HeaderNav() {
           aria-label="Search for items"
           placeholder="Search for items"
         />
+        <button className="store-header-search-submit" type="submit" aria-label="Search products">
+          <FiSearch aria-hidden="true" />
+        </button>
       </form>
 
       <nav
@@ -137,25 +152,27 @@ function HeaderNav() {
         <Link to="/login" aria-label="Account" onClick={closeMenu}>
           <FaUser aria-hidden="true" />
         </Link>
-        <a
+        <Link
           className="store-header-action-badged"
-          href="#wishlist"
-          aria-label="Wishlist, 5 items"
+          to="/wishlist"
+          onClick={closeMenu}
+          aria-label={`Wishlist, ${wishlistCount} items`}
         >
           <FaHeart aria-hidden="true" />
-          <span>5</span>
-        </a>
-        <a
+          <span>{wishlistCount}</span>
+        </Link>
+        <Link
           className="store-header-action-badged"
-          href="#cart"
-          aria-label="Shopping cart, 2 items"
+          to="/cart"
+          onClick={closeMenu}
+          aria-label={`Shopping cart, ${cartCount} items`}
         >
           <FaShoppingCart aria-hidden="true" />
-          <span>2</span>
-        </a>
-        <a href="#compare" aria-label="Compare products">
+          <span>{cartCount}</span>
+        </Link>
+        <Link to="/compare" aria-label="Compare products" onClick={closeMenu}>
           <FaSyncAlt aria-hidden="true" />
-        </a>
+        </Link>
       </nav>
     </header>
   );

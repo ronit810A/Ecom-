@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import acerLogo from "../../assets/acer.svg";
 import nokiaLogo from "../../assets/nokia.svg";
 import asusLogo from "../../assets/assus.svg";
@@ -27,41 +28,49 @@ const brands = [
 const featuredCategories = [
   {
     name: "Laptop & PC",
+    shopCategory: "Computers",
     image: laptopImage,
     backgroundColor: "#fff8f2",
   },
   {
     name: "Smart Phone",
+    shopCategory: "Phones & Tablets",
     image: phoneImage,
     backgroundColor: "#f7f8f4",
   },
   {
     name: "Tablets",
+    shopCategory: "Phones & Tablets",
     image: tabletImage,
     backgroundColor: "#f4f8fa",
   },
   {
     name: "Headphone",
+    shopCategory: "TV & Audio",
     image: headphoneImage,
     backgroundColor: "#fbf5f2",
   },
   {
     name: "TV & Home Cinema",
+    shopCategory: "TV & Audio",
     image: televisionImage,
     backgroundColor: "#f5f7f5",
   },
   {
     name: "Smartwatch",
+    shopCategory: "Wearables",
     image: watchImage,
     backgroundColor: "#f8f6ef",
   },
   {
     name: "Smart Cameras",
+    shopCategory: "Cameras",
     image: cameraImage,
     backgroundColor: "#f3f7f8",
   },
   {
     name: "Game Controller",
+    shopCategory: "Gaming",
     image: controllerImage,
     backgroundColor: "#f8f4f2",
   },
@@ -146,9 +155,9 @@ function FeaturedSection() {
                   />
                 </div>
                 <h4>{category.name}</h4>
-                <button className="featured-category-button" type="button">
+                <Link className="featured-category-button" to={`/shop?category=${encodeURIComponent(category.shopCategory)}`}>
                   View More
-                </button>
+                </Link>
               </article>
             </div>
           ))}

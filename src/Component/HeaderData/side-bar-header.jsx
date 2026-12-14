@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import allCategoriesIcon from "../../assets/open.svg";
 import computerIcon from "../../assets/computer.svg";
@@ -251,14 +252,15 @@ function SideBarHeader() {
         }}
       >
         {category.options.map((option) => (
-          <a
+          <Link
             className="header-sidebar-option"
-            href={`#${option.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+            to={`/shop?q=${encodeURIComponent(option)}`}
+            onClick={() => setActiveCategory(null)}
             role="menuitem"
             key={option}
           >
             {option}
-          </a>
+          </Link>
         ))}
       </div>
     );

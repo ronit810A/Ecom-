@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+import ProductLink from "../ProductPageData/product-link";
 import { IoMdArrowDropright } from "react-icons/io";
 
 function CategorySection() {
@@ -9,33 +11,30 @@ function CategorySection() {
             <div className="category-promo-copy category-promo-copy--xbox">
               <span className="category-promo-eyebrow">FLAT 20% OFF</span>
               <h3>Microsoft</h3>
-              <h2>
+              <h2><ProductLink id={505} className="home-promo-product-link">
                 Xbox
                 <br />
                 Series S
-              </h2>
+              </ProductLink></h2>
               <p>From $3500.00</p>
-              <button className="category-promo-button" type="button">
+              <ProductLink id={505} className="category-promo-button">
                 Shop Now <IoMdArrowDropright aria-hidden="true" />
-              </button>
+              </ProductLink>
             </div>
           </article>
 
           <div className="category-promo-cards">
             <article className="category-promo-card category-promo-card--controller">
               <div className="category-promo-copy category-promo-copy--controller">
-                <h2>
+                <h2><ProductLink id={408} className="home-promo-product-link">
                   Xbox Core Wireless
                   <br />
                   Controller
-                </h2>
+                </ProductLink></h2>
                 <p>Aqua Shift Special Edition</p>
-                <button
-                  className="category-promo-button category-promo-button--teal"
-                  type="button"
-                >
+                <ProductLink id={408} className="category-promo-button category-promo-button--teal">
                   Shop Now <IoMdArrowDropright aria-hidden="true" />
-                </button>
+                </ProductLink>
               </div>
             </article>
 
@@ -47,9 +46,9 @@ function CategorySection() {
                   <br />
                   Creativity
                 </p>
-                <button className="category-promo-text-button" type="button">
+                <Link className="category-promo-text-button" to="/shop?category=Gaming">
                   LEARN MORE <IoMdArrowDropright aria-hidden="true" />
-                </button>
+                </Link>
               </div>
             </article>
 
@@ -68,9 +67,9 @@ function CategorySection() {
                   your first purchase
                 </h2>
                 <p>Use discount code in checkout page</p>
-                <button className="category-promo-button" type="button">
+                <Link className="category-promo-button" to="/shop">
                   Shop Now <IoMdArrowDropright aria-hidden="true" />
-                </button>
+                </Link>
               </div>
             </article>
           </div>

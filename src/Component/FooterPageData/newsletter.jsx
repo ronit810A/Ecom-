@@ -1,4 +1,7 @@
+import { useState } from "react";
+
 function NewsletterSection() {
+  const [message, setMessage] = useState("");
   return (
     <section className="newsletter-section">
       <div className="container">
@@ -15,7 +18,10 @@ function NewsletterSection() {
           </div>
 
           <div className="col-lg-4">
-            <form className="newsletter-form">
+            <form className="newsletter-form" onSubmit={(event) => {
+              event.preventDefault();
+              setMessage("Newsletter signup is currently unavailable.");
+            }}>
               <label className="visually-hidden" htmlFor="newsletter-email">
                 Email address
               </label>
@@ -27,6 +33,7 @@ function NewsletterSection() {
               />
               <button type="submit">Sign Up</button>
             </form>
+            <p role="status">{message}</p>
           </div>
         </div>
       </div>

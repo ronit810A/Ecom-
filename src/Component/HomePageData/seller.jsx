@@ -1,63 +1,9 @@
+import { Link } from "react-router-dom";
+import { sellerProducts } from "./home-products";
+import ProductLink from "../ProductPageData/product-link";
+import { formatProductPrice } from "../ShopPageData/shop-products";
 import { useState } from "react";
 import { FaBolt, FaExchangeAlt, FaEye, FaHeart, FaStar } from "react-icons/fa";
-import imacImage from "../../assets/imgsp3.png";
-import headphonesImage from "../../assets/imgsp4.png";
-import macbookImage from "../../assets/imgsp5.png";
-import watchImage from "../../assets/imgsp6.png";
-import cameraImage from "../../assets/imgsp7.png";
-
-const products = [
-  {
-    brand: "Apple",
-    name: "2022 Apple iMac with Retina 5K Display 8GB RAM, 256GB",
-    image: imacImage,
-    price: "$2856.3",
-    oldPrice: "$3225.6",
-    bestSeller: true,
-    views: 1350,
-    topBrand: true,
-  },
-  {
-    brand: "Philips",
-    name: "Philips H4205 On-Ear Wireless Headphones with 32mm",
-    image: headphonesImage,
-    price: "$154.03",
-    oldPrice: "$162.5",
-    bestSeller: true,
-    views: 980,
-    topBrand: true,
-  },
-  {
-    brand: "Apple",
-    name: "2020 Apple MacBook Air Laptop: Apple M1 Chip, 13-inch",
-    image: macbookImage,
-    price: "$2325.3",
-    oldPrice: "$2225.6",
-    bestSeller: false,
-    views: 1820,
-    topBrand: true,
-  },
-  {
-    brand: "Apple",
-    name: "Apple Watch Series 8 [GPS 45mm] Smart Watch",
-    image: watchImage,
-    price: "$530.3",
-    oldPrice: "$560.6",
-    bestSeller: true,
-    views: 1600,
-    topBrand: true,
-  },
-  {
-    brand: "Kami Tech",
-    name: "Kami by YI 4pc 1080p Home Security Cameras",
-    image: cameraImage,
-    price: "$156.3",
-    oldPrice: "$250.6",
-    bestSeller: false,
-    views: 640,
-    topBrand: false,
-  },
-];
 
 const productFilters = [
   { id: "all", label: "All" },
@@ -79,17 +25,17 @@ const productActions = [
   { label: "Quick view", Icon: FaEye },
 ];
 
-function SellerSection() {
+function SellerSection({ favorites, toggleFavorite, addToCart }) {
   const [activeFilter, setActiveFilter] = useState("all");
 
   const visibleProducts =
     activeFilter === "bestSeller"
-      ? products.filter((product) => product.bestSeller)
+      ? sellerProducts.filter((product) => product.bestSeller)
       : activeFilter === "mostViewed"
-        ? [...products].sort((first, second) => second.views - first.views)
+        ? [...sellerProducts].sort((first, second) => second.views - first.views)
         : activeFilter === "topBrands"
-          ? products.filter((product) => product.topBrand)
-          : products;
+          ? sellerProducts.filter((product) => product.topBrand)
+          : sellerProducts;
 
   return (
     <section className="seller-section">
@@ -121,23 +67,35 @@ function SellerSection() {
               <div className="seller-product-visual">
                 <span className="seller-product-discount">-17%</span>
                 <div className="seller-product-actions">
-                  {productActions.map(({ label, Icon }) => (
+                  {productActions.map(({ label, Icon }) => (label === "Quick view" || label === "Quick buy" ? (
+                    <ProductLink id={product.id} className="seller-product-action" aria-label={label} key={label}>
+                      <Icon aria-hidden="true" />
+                    </ProductLink>
+                  ) : label === "Compare product" ? (
+                    <Link to={`/compare?product=${product.id}`} className="seller-product-action" aria-label={label} key={label}>
+                      <Icon aria-hidden="true" />
+                    </Link>
+                  ) : (
                     <button
                       className="seller-product-action"
                       type="button"
                       aria-label={label}
+                      aria-pressed={label === "Add to wishlist" ? favorites.includes(product.id) : undefined}
+                      onClick={() => toggleFavorite(product.id)}
                       key={label}
                     >
                       <Icon aria-hidden="true" />
                     </button>
-                  ))}
+                  )))}
                 </div>
-                <img src={product.image} alt={product.name} loading="lazy" />
+                <ProductLink id={product.id} className="home-product-image-link">
+                  <img src={product.image} alt={product.name} loading="lazy" />
+                </ProductLink>
               </div>
 
               <div className="seller-product-details">
                 <span className="seller-product-brand">{product.brand}</span>
-                <h4>{product.name}</h4>
+                <h4><ProductLink id={product.id}>{product.name}</ProductLink></h4>
                 <div
                   className="seller-product-rating"
                   aria-label="Rated 5 out of 5"
@@ -150,10 +108,10 @@ function SellerSection() {
                   <span className="seller-product-reviews">(65)</span>
                 </div>
                 <div className="seller-product-prices">
-                  <span className="seller-product-price">{product.price}</span>
-                  <del>{product.oldPrice}</del>
+                  <span className="seller-product-price">{formatProductPrice(product.price)}</span>
+                  <del>{formatProductPrice(product.oldPrice)}</del>
                 </div>
-                <button className="seller-add-to-cart" type="button">
+                <button className="seller-add-to-cart" type="button" onClick={() => addToCart(product.id)}>
                   Add To Cart
                 </button>
                 <ul className="seller-product-features">

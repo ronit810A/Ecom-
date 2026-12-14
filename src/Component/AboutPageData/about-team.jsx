@@ -20,7 +20,7 @@ const team = [
 
 function AboutTeam() {
   return (
-    <section className="about-section about-team">
+    <section id="team" className="about-section about-team">
       <div className="container">
         <div className="row">
           <div className="col-lg-10 mx-auto">
