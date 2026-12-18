@@ -1,115 +1,197 @@
+import { useState, useSyncExternalStore } from "react";
 import { Link } from "react-router-dom";
+import ProductLink from "../ProductPageData/product-link";
+import useProducts from "../../hooks/useProducts";
+import useBrands from "../../hooks/useBrands";
+
 import acerLogo from "../../assets/acer.svg";
 import nokiaLogo from "../../assets/nokia.svg";
 import asusLogo from "../../assets/assus.svg";
 import casioLogo from "../../assets/casio.svg";
 import dellLogo from "../../assets/dell.svg";
 import vaioLogo from "../../assets/vaio.svg";
-import SliderModule from "react-slick";
-import laptopImage from "../../assets/featured01.png";
-import controllerImage from "../../assets/featured02.png";
-import phoneImage from "../../assets/featured03.png";
-import cameraImage from "../../assets/featured04.png";
-import watchImage from "../../assets/featured05.png";
-import televisionImage from "../../assets/featured06.png";
-import headphoneImage from "../../assets/featured07.png";
-import tabletImage from "../../assets/featured08.png";
 
-const Slider = SliderModule.default;
-const brands = [
-  { name: "Dell", logo: dellLogo },
-  { name: "Panasonic" },
-  { name: "VAIO", logo: vaioLogo },
-  { name: "Acer", logo: acerLogo },
-  { name: "Nokia", logo: nokiaLogo },
-  { name: "ASUS", logo: asusLogo },
-  { name: "Casio", logo: casioLogo },
-];
+import SliderModule from "react-slick";
+
+const Slider = SliderModule.default || SliderModule;
+
+// ========================================
+// Existing Brand Logos
+// ========================================
+
+const brandLogos = {
+  Dell: dellLogo,
+  VAIO: vaioLogo,
+  Acer: acerLogo,
+  Nokia: nokiaLogo,
+  ASUS: asusLogo,
+  Casio: casioLogo,
+};
+
+// ========================================
+// Resolve Brand Logo URL
+// ========================================
+
+function getBrandLogo(logo) {
+  if (typeof logo !== "string" || !logo.trim()) return null;
+  const api = import.meta.env.VITE_API_URL ||
+    (import.meta.env.DEV ? "http://" + window.location.hostname + ":5000/api" : "/api");
+  try {
+    const url = new URL(logo, new URL(api, window.location.origin));
+    return ["http:", "https:"].includes(url.protocol) ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+function BrandLogo({ name, logo }) {
+  const [index, setIndex] = useState(0);
+  const fallback = Object.hasOwn(brandLogos, name) ? brandLogos[name] : null;
+  const src = [getBrandLogo(logo), fallback].filter(Boolean)[index];
+  return src ? (
+    <img
+      className="featured-brand-logo"
+      src={src}
+      alt={name}
+      onError={() => setIndex(index + 1)}
+    />
+  ) : (
+    <span className="featured-brand">{name}</span>
+  );
+}
+
+// ========================================
+// Featured Categories
+// ========================================
+
 const featuredCategories = [
   {
     name: "Laptop & PC",
-    shopCategory: "Computers",
-    image: laptopImage,
+    productId: 201,
     backgroundColor: "#fff8f2",
   },
   {
     name: "Smart Phone",
-    shopCategory: "Phones & Tablets",
-    image: phoneImage,
+    productId: 506,
     backgroundColor: "#f7f8f4",
   },
   {
     name: "Tablets",
-    shopCategory: "Phones & Tablets",
-    image: tabletImage,
+    productId: 205,
     backgroundColor: "#f4f8fa",
   },
   {
     name: "Headphone",
-    shopCategory: "TV & Audio",
-    image: headphoneImage,
+    productId: 411,
     backgroundColor: "#fbf5f2",
   },
   {
     name: "TV & Home Cinema",
-    shopCategory: "TV & Audio",
-    image: televisionImage,
+    productId: 204,
     backgroundColor: "#f5f7f5",
   },
   {
     name: "Smartwatch",
-    shopCategory: "Wearables",
-    image: watchImage,
+    productId: 507,
     backgroundColor: "#f8f6ef",
   },
   {
     name: "Smart Cameras",
-    shopCategory: "Cameras",
-    image: cameraImage,
+    productId: 508,
     backgroundColor: "#f3f7f8",
   },
   {
     name: "Game Controller",
-    shopCategory: "Gaming",
-    image: controllerImage,
+    productId: 509,
     backgroundColor: "#f8f4f2",
   },
 ];
+
+// ========================================
+// Original Brand Slider Settings
+// ========================================
+
 const brandSliderSettings = {
   arrows: false,
   dots: false,
-  infinite: true,
-  autoplay: true,
+
   autoplaySpeed: 0,
   pauseOnHover: false,
   pauseOnFocus: false,
   speed: 5000,
-  slidesToShow: 6,
+
   slidesToScroll: 1,
   swipeToSlide: true,
   cssEase: "linear",
-  responsive: [
-    { breakpoint: 1200, settings: { slidesToShow: 6 } },
-    { breakpoint: 992, settings: { slidesToShow: 5 } },
-    { breakpoint: 768, settings: { slidesToShow: 4 } },
-    { breakpoint: 576, settings: { slidesToShow: 3 } },
-  ],
 };
 
+// Slick only listens for breakpoint changes, so read the initial width too.
+function subscribeToWidth(onChange) {
+  window.addEventListener("resize", onChange);
+  return () => window.removeEventListener("resize", onChange);
+}
+
+function visibleBrands() {
+  const width = window.innerWidth;
+  if (width <= 576) return 3;
+  if (width <= 768) return 4;
+  if (width <= 992) return 5;
+  return 6;
+}
+
+// ========================================
+// Featured Section
+// ========================================
+
 function FeaturedSection() {
+  const products = useProducts();
+  const limit = useSyncExternalStore(subscribeToWidth, visibleBrands, () => 6);
+
+  // Fetch Brands From Database
+
+  const {
+    brands,
+    loading: brandsLoading,
+    error: brandsError,
+  } = useBrands();
+
+  // Dynamic Featured Categories
+
+  const dynamicCategories = featuredCategories
+    .map((category) => {
+      const product = products.find(
+        (product) =>
+          Number(product.id) === category.productId,
+      );
+
+      return {
+        ...category,
+        product,
+        shopCategory: product?.category,
+      };
+    })
+    .filter((category) => category.product);
+
   return (
     <section className="featured-section">
       <div className="container">
         <div className="featured-container">
           <div className="row align-items-center">
+
+            {/* Featured Heading */}
+
             <div className="col-lg-5">
               <div className="featured-heading heading">
                 <h3>Featured Categories</h3>
+
                 <p>
-                  Choose your necessary products from this feature categories.
+                  Choose your necessary products from this
+                  feature categories.
                 </p>
               </div>
             </div>
+
+            {/* Dynamic Brand Slider */}
 
             <div className="col-lg-7">
               <div
@@ -117,45 +199,104 @@ function FeaturedSection() {
                 role="region"
                 aria-label="Featured brands"
               >
-                <Slider {...brandSliderSettings}>
-                  {brands.map(({ name, logo }) => (
-                    <div className="featured-brand-slide" key={name}>
-                      {logo ? (
-                        <img
-                          className="featured-brand-logo"
-                          src={logo}
-                          alt={name}
-                        />
-                      ) : (
-                        <span className="featured-brand">{name}</span>
-                      )}
-                    </div>
-                  ))}
-                </Slider>
+
+                {/* Loading State */}
+
+                {brandsLoading && (
+                  <small className="text-muted">
+                    Loading brands...
+                  </small>
+                )}
+
+                {/* Error State */}
+
+                {!brandsLoading && brandsError && (
+                  <small className="text-danger">
+                    Failed to load brands.
+                  </small>
+                )}
+
+                {/* Empty State */}
+
+                {!brandsLoading &&
+                  !brandsError &&
+                  brands.length === 0 && (
+                    <small>No brands available.</small>
+                  )}
+
+                {/* Brand Slider */}
+
+                {!brandsLoading &&
+                  !brandsError &&
+                  brands.length > 0 && (
+                    <Slider
+                      {...brandSliderSettings}
+                      slidesToShow={Math.min(brands.length, limit)}
+                      infinite={brands.length > limit}
+                      autoplay={brands.length > limit}
+                    >
+                      {brands.map(({ id, name, logo }) => (
+                        <div
+                          className="featured-brand-slide"
+                          key={id}
+                        >
+                          <Link
+                            to={`/shop?brand=${encodeURIComponent(name)}`}
+                            className="text-decoration-none"
+                            aria-label={`Shop ${name} products`}
+                          >
+                            <BrandLogo name={name} logo={logo} />
+                          </Link>
+                        </div>
+                      ))}
+                    </Slider>
+                  )}
               </div>
             </div>
           </div>
         </div>
 
+        {/* Featured Category Grid */}
+
         <div className="row featured-category-grid">
-          {featuredCategories.map((category) => (
+          {dynamicCategories.map((category) => (
             <div
               className="col-6 col-lg-3 featured-category-col"
               key={category.name}
             >
               <article
                 className="featured-category-card"
-                style={{ backgroundColor: category.backgroundColor }}
+                style={{
+                  backgroundColor: category.backgroundColor,
+                }}
               >
-                <div className="featured-category-image">
+                <ProductLink
+                  id={category.productId}
+                  className="featured-category-image"
+                >
                   <img
-                    src={category.image}
+                    src={category.product?.image}
                     alt={category.name}
                     loading="lazy"
                   />
-                </div>
-                <h4>{category.name}</h4>
-                <Link className="featured-category-button" to={`/shop?category=${encodeURIComponent(category.shopCategory)}`}>
+                </ProductLink>
+
+                <h4>
+                  <ProductLink id={category.productId}>
+                    {category.name}
+                  </ProductLink>
+                </h4>
+
+                <Link
+                  className="featured-category-button"
+                  to={
+                    category.shopCategory
+                      ? `/shop?category=${encodeURIComponent(
+                          category.shopCategory,
+                        )}`
+                      : "/shop"
+                  }
+                >
                   View More
                 </Link>
               </article>

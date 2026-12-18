@@ -1,24 +1,18 @@
-import { dealProducts } from "./home-products";
+import DiscountBadge from "../DiscountBadge";
+import useProducts from "../../hooks/useProducts";
+import { formatProductPrice } from "../../data/product";
 import ProductLink from "../ProductPageData/product-link";
-import { formatProductPrice } from "../ShopPageData/shop-products";
 import { useEffect, useRef, useState } from "react";
 import SliderModule from "react-slick";
 import { FaArrowRight, FaStar } from "react-icons/fa";
 
 const Slider = SliderModule.default;
 
-const dealsByPrice = [...dealProducts].sort(
-  (first, second) => first.price - second.price,
-);
-const initialDealIndex = dealsByPrice.findIndex(
-  (product) => product.name === "iMac Retina 5K Desktop Computer",
-);
-
 const featureSettings = {
   arrows: false,
   dots: true,
   infinite: true,
-  initialSlide: initialDealIndex,
+
   slidesToShow: 1,
   slidesToScroll: 1,
 };
@@ -54,7 +48,7 @@ function DealProductCard({ product, isSelected, addToCart }) {
       aria-current={isSelected ? "true" : undefined}
     >
       <div className="deal-product-image">
-        <span className="deal-product-discount">-17%</span>
+        <DiscountBadge product={product} className="deal-product-discount" />
         <ProductLink id={product.id} className="home-product-image-link">
           <img src={product.image} alt={product.name} loading="lazy" />
         </ProductLink>
@@ -62,20 +56,20 @@ function DealProductCard({ product, isSelected, addToCart }) {
       <div className="deal-product-info">
         <span className="deal-product-brand">{product.brand}</span>
         <h3><ProductLink id={product.id}>{product.name}</ProductLink></h3>
-        <div className="deal-product-rating" aria-label="Rated 5 out of 5">
+        <div className="deal-product-rating">
           <span aria-hidden="true">
             {Array.from({ length: 5 }, (_, index) => (
               <FaStar key={index} />
             ))}
           </span>
-          <small>(65)</small>
+          {product.reviewCount != null && <small>({product.reviewCount})</small>}
         </div>
         <div className="deal-product-prices">
           <strong>{formatProductPrice(product.price)}</strong>
-          <del>{formatProductPrice(product.oldPrice)}</del>
+          {product.price != null && product.oldPrice > product.price && <del>{formatProductPrice(product.oldPrice)}</del>}
         </div>
-        <button className="deal-add-to-cart" type="button" onClick={() => addToCart(product.id)}>
-          Add To Cart
+        <button className="deal-add-to-cart" type="button" disabled={product.price == null || !product.remaining} onClick={() => addToCart(product.id)}>
+          {product.stock == null ? "Stock unavailable" : !product.stock ? "Out of stock" : "Add To Cart"}
         </button>
         <ul className="deal-product-features">
           <li>Quality design and reliable performance</li>
@@ -87,12 +81,15 @@ function DealProductCard({ product, isSelected, addToCart }) {
 }
 
 function DealsSection({ addToCart }) {
+  const products = useProducts();
+  const dealProducts = products.filter((product) => product.section === "dealProducts");
   const [remainingSeconds, setRemainingSeconds] = useState(86400);
-  const [selectedDealIndex, setSelectedDealIndex] = useState(initialDealIndex);
+  const [selectedDealIndex, setSelectedDealIndex] = useState(0);
   const featureSliderRef = useRef(null);
-  const selectedProduct = dealsByPrice[selectedDealIndex];
+  const dealsByPrice = [...dealProducts].sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity));
+  const selectedProduct = dealsByPrice[Math.min(selectedDealIndex, Math.max(0, dealsByPrice.length - 1))];
   const selectedPriceProgress =
-    (selectedDealIndex / (dealsByPrice.length - 1)) * 100;
+    (selectedDealIndex / Math.max(1, dealsByPrice.length - 1)) * 100;
 
   const handlePriceChange = (event) => {
     const nextIndex = Number(event.target.value);
@@ -109,6 +106,8 @@ function DealsSection({ addToCart }) {
 
     return () => window.clearInterval(timerId);
   }, []);
+
+  if (!selectedProduct) return null;
 
   return (
     <section className="deals-section">
@@ -144,7 +143,8 @@ function DealsSection({ addToCart }) {
                 afterChange={setSelectedDealIndex}
               >
                 {dealsByPrice.map((product) => (
-                  <div className="deal-feature-slide" key={product.name}>
+                  <div className="deal-feature-slide position-relative" key={product.name}>
+                    <DiscountBadge product={product} className="deal-product-discount" />
                     <ProductLink id={product.id} className="home-product-image-link">
                       <img src={product.image} alt={product.name} />
                     </ProductLink>
@@ -164,18 +164,17 @@ function DealsSection({ addToCart }) {
               <h4><ProductLink id={selectedProduct.id}>{selectedProduct.name}</ProductLink></h4>
               <div
                 className="deal-product-rating"
-                aria-label="Rated 5 out of 5"
               >
                 <span aria-hidden="true">
                   {Array.from({ length: 5 }, (_, index) => (
                     <FaStar key={index} />
                   ))}
                 </span>
-                <small>(65)</small>
+                {selectedProduct.reviewCount != null && <small>({selectedProduct.reviewCount})</small>}
               </div>
               <div className="deal-feature-price">
                 <strong>{formatProductPrice(selectedProduct.price)}</strong>
-                <del>{formatProductPrice(selectedProduct.oldPrice)}</del>
+                {selectedProduct.price != null && selectedProduct.oldPrice > selectedProduct.price && <del>{formatProductPrice(selectedProduct.oldPrice)}</del>}
               </div>
               <div className="deal-price-range">
                 <label htmlFor="deal-price-range">

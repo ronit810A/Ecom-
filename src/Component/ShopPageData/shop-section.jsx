@@ -1,4 +1,6 @@
+import DiscountBadge from "../DiscountBadge";
 import { useMemo, useState } from "react";
+
 import {
   FiHeart,
   FiShoppingCart,
@@ -7,77 +9,173 @@ import {
   FiList,
   FiSearch,
 } from "react-icons/fi";
+
 import { FaStar } from "react-icons/fa";
 import { Link } from "react-router-dom";
-import { formatProductPrice, products } from "./shop-products";
+
+import { formatProductPrice, stockLabel } from "../../data/product";
+
+import useProducts from "../../hooks/useProducts";
+import useCategories from "../../hooks/useCategories";
+import useBrands from "../../hooks/useBrands";
+
 import "../../Css/shop.css";
 
-const categories = [
-  "Computers",
-  "Phones & Tablets",
-  "TV & Audio",
-  "Wearables",
-  "Gaming",
-  "Cameras",
-];
-const brands = ["Apple", "ASUS", "Bose", "Dell", "HP", "Samsung"];
+function ShopSection({
+  initialCategory,
+  initialBrand,
+  initialQuery,
+  favorites,
+  toggleFavorite,
+  cartCount,
+  addToCart,
+}) {
+  // ========================================
+  // Fetch Products
+  // ========================================
 
-function ShopSection({ initialCategory, initialBrand, initialQuery, favorites, toggleFavorite, cartCount, addToCart }) {
-  const [category, setCategory] = useState(categories.includes(initialCategory) ? initialCategory : "");
-  const [brand, setBrand] = useState(brands.includes(initialBrand) ? initialBrand : "");
-  const [query, setQuery] = useState(initialQuery);
+  const allProducts = useProducts();
+
+  const products = useMemo(
+    () => allProducts.filter((product) => product.section === "products"),
+    [allProducts],
+  );
+
+  // ========================================
+  // Fetch Dynamic Categories
+  // ========================================
+
+  const {
+    categories: databaseCategories,
+    loading: categoriesLoading,
+    error: categoriesError,
+  } = useCategories();
+
+  const categories = databaseCategories.map((item) => item.name);
+
+  // ========================================
+  // Fetch Dynamic Brands
+  // ========================================
+
+  const {
+    brands: databaseBrands,
+    loading: brandsLoading,
+    error: brandsError,
+  } = useBrands();
+
+  const brands = databaseBrands.map((item) => item.name);
+
+  // ========================================
+  // Filter States
+  // ========================================
+
+  const [category, setCategory] = useState(initialCategory ?? "");
+
+  const [brand, setBrand] = useState(initialBrand ?? "");
+
+  const [query, setQuery] = useState(initialQuery ?? "");
+
   const [sort, setSort] = useState("latest");
+
   const [layout, setLayout] = useState("grid");
+
   const [page, setPage] = useState(1);
+
+  // ========================================
+  // Filter and Sort Products
+  // ========================================
+
   const filteredProducts = useMemo(() => {
     const list = products.filter(
       (product) =>
         (!category || product.category === category) &&
         (!brand || product.brand === brand) &&
-        `${product.name} ${product.brand} ${product.category}`.toLowerCase().includes(query.trim().toLowerCase()),
+        `${product.name} ${product.brand} ${product.category}`
+          .toLowerCase()
+          .includes(query.trim().toLowerCase()),
     );
-    if (sort === "price-low") list.sort((a, b) => a.price - b.price);
-    if (sort === "price-high") list.sort((a, b) => b.price - a.price);
-    if (sort === "name") list.sort((a, b) => a.name.localeCompare(b.name));
+
+    if (sort === "price-low") {
+      list.sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity));
+    }
+
+    if (sort === "price-high") {
+      list.sort((a, b) => (b.price ?? -Infinity) - (a.price ?? -Infinity));
+    }
+
+    if (sort === "name") {
+      list.sort((a, b) => a.name.localeCompare(b.name));
+    }
+
     return list;
-  }, [category, brand, query, sort]);
+  }, [products, category, brand, query, sort]);
+
+  // ========================================
+  // Pagination
+  // ========================================
+
   const pageCount = Math.max(1, Math.ceil(filteredProducts.length / 16));
-  const pageProducts = filteredProducts.slice((page - 1) * 16, page * 16);
+
+  const currentPage = Math.min(page, pageCount);
+
+  const pageProducts = filteredProducts.slice(
+    (currentPage - 1) * 16,
+    currentPage * 16,
+  );
 
   const goToPage = (nextPage) => {
     setPage(nextPage);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
   };
 
   return (
     <section className="shop-page-section">
       <div className="container">
+        {/* ========================================
+            Shop Page Title
+        ======================================== */}
+
         <div className="shop-page-title-row">
           <div>
             <span className="shop-eyebrow">DISCOVER OUR COLLECTION</span>
+
             <h1>Shop</h1>
+
             <p>Find the right tech for every part of your life.</p>
           </div>
+
           <div className="shop-quick-stats">
             <Link className="shop-stat-link" to="/wishlist">
               <FiHeart /> {favorites.length} saved
             </Link>
+
             <Link className="shop-stat-link" to="/cart">
               <FiShoppingCart /> {cartCount} in cart
             </Link>
           </div>
         </div>
 
+        {/* ========================================
+            Shop Toolbar
+        ======================================== */}
+
         <div className="shop-toolbar d-flex flex-wrap align-items-center justify-content-between gap-3">
           <div className="shop-results-count">
             Showing{" "}
             <strong>
-              {filteredProducts.length ? (page - 1) * 16 + 1 : 0}–
-              {Math.min(page * 16, filteredProducts.length)}
+              {filteredProducts.length ? (currentPage - 1) * 16 + 1 : 0}–
+              {Math.min(currentPage * 16, filteredProducts.length)}
             </strong>{" "}
             of <strong>{filteredProducts.length}</strong> results
           </div>
+
           <div className="shop-toolbar-controls">
+            {/* Sort Products */}
+
             <label className="shop-sort-control">
               Sort by:
               <select
@@ -87,20 +185,33 @@ function ShopSection({ initialCategory, initialBrand, initialQuery, favorites, t
                 aria-label="Sort products"
               >
                 <option value="latest">Latest products</option>
+
                 <option value="price-low">Price: low to high</option>
+
                 <option value="price-high">Price: high to low</option>
+
                 <option value="name">Name: A to Z</option>
               </select>
             </label>
+
+            {/* Grid View */}
+
             <button
-              className={`shop-view-button ${layout === "grid" ? "active" : ""}`}
+              className={`shop-view-button ${
+                layout === "grid" ? "active" : ""
+              }`}
               onClick={() => setLayout("grid")}
               aria-label="Grid view"
             >
               <FiGrid />
             </button>
+
+            {/* List View */}
+
             <button
-              className={`shop-view-button ${layout === "list" ? "active" : ""}`}
+              className={`shop-view-button ${
+                layout === "list" ? "active" : ""
+              }`}
               onClick={() => setLayout("list")}
               aria-label="List view"
             >
@@ -109,13 +220,24 @@ function ShopSection({ initialCategory, initialBrand, initialQuery, favorites, t
           </div>
         </div>
 
+        {/* ========================================
+            Shop Main Row
+        ======================================== */}
+
         <div className="row g-4 shop-main-row">
+          {/* ========================================
+              Shop Sidebar
+          ======================================== */}
+
           <aside className="col-lg-3 shop-sidebar">
             <div className="shop-filter-panel">
+              {/* Filter Heading */}
+
               <div className="shop-filter-heading">
                 <h2>
                   <FiSliders /> Filters
                 </h2>
+
                 <button
                   type="button"
                   onClick={() => {
@@ -128,8 +250,12 @@ function ShopSection({ initialCategory, initialBrand, initialQuery, favorites, t
                   Clear all
                 </button>
               </div>
+
+              {/* Search Products */}
+
               <label className="shop-search">
                 <FiSearch />
+
                 <input
                   value={query}
                   onChange={(event) => {
@@ -139,8 +265,38 @@ function ShopSection({ initialCategory, initialBrand, initialQuery, favorites, t
                   placeholder="Search products"
                 />
               </label>
+
+              {/* ========================================
+                  Dynamic Category Filter
+              ======================================== */}
+
               <div className="shop-filter-group">
                 <h3>Categories</h3>
+
+                {/* Category Loading */}
+
+                {categoriesLoading && (
+                  <small className="text-muted">Loading categories...</small>
+                )}
+
+                {/* Category Error */}
+
+                {categoriesError && (
+                  <small className="text-danger">
+                    Failed to load categories.
+                  </small>
+                )}
+
+                {/* Empty Categories */}
+
+                {!categoriesLoading &&
+                  !categoriesError &&
+                  categories.length === 0 && (
+                    <small>No categories available.</small>
+                  )}
+
+                {/* Category List */}
+
                 {categories.map((item) => (
                   <label className="shop-check-row" key={item}>
                     <input
@@ -149,10 +305,13 @@ function ShopSection({ initialCategory, initialBrand, initialQuery, favorites, t
                       checked={category === item}
                       onChange={() => {
                         setCategory(category === item ? "" : item);
+
                         setPage(1);
                       }}
                     />
+
                     <span>{item}</span>
+
                     <small>
                       {
                         products.filter((product) => product.category === item)
@@ -162,8 +321,34 @@ function ShopSection({ initialCategory, initialBrand, initialQuery, favorites, t
                   </label>
                 ))}
               </div>
+
+              {/* ========================================
+                  Dynamic Brand Filter
+              ======================================== */}
+
               <div className="shop-filter-group">
                 <h3>Popular brands</h3>
+
+                {/* Brand Loading */}
+
+                {brandsLoading && (
+                  <small className="text-muted">Loading brands...</small>
+                )}
+
+                {/* Brand Error */}
+
+                {brandsError && (
+                  <small className="text-danger">Failed to load brands.</small>
+                )}
+
+                {/* Empty Brands */}
+
+                {!brandsLoading && !brandsError && brands.length === 0 && (
+                  <small>No brands available.</small>
+                )}
+
+                {/* Dynamic Brand List */}
+
                 {brands.map((item) => (
                   <label className="shop-check-row" key={item}>
                     <input
@@ -172,17 +357,36 @@ function ShopSection({ initialCategory, initialBrand, initialQuery, favorites, t
                       checked={brand === item}
                       onChange={() => {
                         setBrand(brand === item ? "" : item);
+
                         setPage(1);
                       }}
                     />
+
                     <span>{item}</span>
+
+                    {/* Brand Product Count */}
+
+                    <small>
+                      {
+                        products.filter((product) => product.brand === item)
+                          .length
+                      }
+                    </small>
                   </label>
                 ))}
               </div>
+
+              {/* ========================================
+                  Shop Promotional Banner
+              ======================================== */}
+
               <div className="shop-filter-promo">
                 <span>WEEKLY OFFER</span>
+
                 <h3>Upgrade your setup</h3>
+
                 <p>Save up to 20% on selected tech.</p>
+
                 <button
                   type="button"
                   onClick={() => {
@@ -196,10 +400,18 @@ function ShopSection({ initialCategory, initialBrand, initialQuery, favorites, t
             </div>
           </aside>
 
+          {/* ========================================
+              Product Listing
+          ======================================== */}
+
           <div className="col-lg-9">
             <div
-              className={`row g-3 shop-product-grid ${layout === "list" ? "shop-list-view" : ""}`}
+              className={`row g-3 shop-product-grid ${
+                layout === "list" ? "shop-list-view" : ""
+              }`}
             >
+              {/* Product Cards */}
+
               {pageProducts.map((product) => (
                 <div
                   className={
@@ -208,25 +420,69 @@ function ShopSection({ initialCategory, initialBrand, initialQuery, favorites, t
                   key={product.id}
                 >
                   <article className="shop-product-card">
+                    {/* Product Image */}
+
                     <div className="shop-product-image">
-                      <span className="shop-product-sale">{product.tag}</span>
+                      {/* Discount Badge */}
+
+                      <DiscountBadge
+                        product={product}
+                        className="shop-product-sale"
+                      />
+
+                      {/* Wishlist Button */}
+
                       <button
-                        className={`shop-favorite ${favorites.includes(product.id) ? "is-favorite" : ""}`}
+                        className={`shop-favorite ${
+                          favorites.includes(product.id) ? "is-favorite" : ""
+                        }`}
                         onClick={() => toggleFavorite(product.id)}
                         aria-pressed={favorites.includes(product.id)}
                         aria-label={`Save ${product.name}`}
                       >
                         <FiHeart />
                       </button>
-                      <Link className="product-card-photo-link" to={`/shop/product/${product.id}`}>
-                        <img src={product.image} alt={product.name} loading="lazy" />
+
+                      {/* Product Details Link */}
+
+                      <Link
+                        className="product-card-photo-link"
+                        to={`/shop/product/${product.id}`}
+                      >
+                        {product.image ? (
+                          <img
+                            src={product.image}
+                            alt={product.name}
+                            loading="lazy"
+                          />
+                        ) : (
+                          <span>{product.name}</span>
+                        )}
                       </Link>
                     </div>
+
+                    {/* Product Information */}
+
                     <div className="shop-product-info">
+                      {/* Product Brand */}
+
                       <span className="shop-product-brand">
                         {product.brand}
                       </span>
-                      <h3><Link className="product-name-link" to={`/shop/product/${product.id}`}>{product.name}</Link></h3>
+
+                      {/* Product Name */}
+
+                      <h3>
+                        <Link
+                          className="product-name-link"
+                          to={`/shop/product/${product.id}`}
+                        >
+                          {product.name}
+                        </Link>
+                      </h3>
+
+                      {/* Product Rating */}
+
                       <div className="shop-product-rating">
                         <span>
                           <FaStar />
@@ -235,19 +491,38 @@ function ShopSection({ initialCategory, initialBrand, initialQuery, favorites, t
                           <FaStar />
                           <FaStar />
                         </span>
-                        <small>(65)</small>
+
+                        {product.reviewCount != null && (
+                          <small>({product.reviewCount})</small>
+                        )}
+
+                        <small>{stockLabel(product.stock)}</small>
                       </div>
+
+                      {/* Product Bottom */}
+
                       <div className="shop-product-bottom">
+                        {/* Product Price */}
+
                         <div className="shop-product-price">
                           <strong>{formatProductPrice(product.price)}</strong>
-                          <del>{formatProductPrice(product.oldPrice)}</del>
+
+                          {product.price != null &&
+                            product.oldPrice > product.price && (
+                              <del>{formatProductPrice(product.oldPrice)}</del>
+                            )}
                         </div>
+
+                        {/* Add to Cart */}
+
                         <button
                           className="shop-add-cart"
+                          disabled={product.price == null || !product.remaining}
                           onClick={() => addToCart(product.id)}
                           aria-label={`Add ${product.name} to cart`}
                         >
                           <FiShoppingCart />
+
                           <span>Add</span>
                         </button>
                       </div>
@@ -255,11 +530,18 @@ function ShopSection({ initialCategory, initialBrand, initialQuery, favorites, t
                   </article>
                 </div>
               ))}
+
+              {/* ========================================
+                  Empty Product State
+              ======================================== */}
+
               {filteredProducts.length === 0 && (
                 <div className="col-12">
                   <div className="shop-empty-state">
                     <h3>No products found</h3>
+
                     <p>Try another search or clear your filters.</p>
+
                     <button
                       className="btn btn-primary"
                       onClick={() => {
@@ -274,18 +556,28 @@ function ShopSection({ initialCategory, initialBrand, initialQuery, favorites, t
                 </div>
               )}
             </div>
+
+            {/* ========================================
+                Product Pagination
+            ======================================== */}
+
             {filteredProducts.length > 0 && pageCount > 1 && (
               <nav className="shop-pagination" aria-label="Product pages">
+                {/* Previous Page */}
+
                 <button
-                  disabled={page === 1}
-                  onClick={() => goToPage(Math.max(1, page - 1))}
+                  disabled={currentPage === 1}
+                  onClick={() => goToPage(Math.max(1, currentPage - 1))}
                 >
                   ‹
                 </button>
+
+                {/* Page Numbers */}
+
                 {Array.from({ length: pageCount }, (_, index) => index + 1).map(
                   (pageNumber) => (
                     <button
-                      className={page === pageNumber ? "current" : ""}
+                      className={currentPage === pageNumber ? "current" : ""}
                       key={pageNumber}
                       onClick={() => goToPage(pageNumber)}
                     >
@@ -293,9 +585,12 @@ function ShopSection({ initialCategory, initialBrand, initialQuery, favorites, t
                     </button>
                   ),
                 )}
+
+                {/* Next Page */}
+
                 <button
-                  disabled={page === pageCount}
-                  onClick={() => goToPage(Math.min(pageCount, page + 1))}
+                  disabled={currentPage === pageCount}
+                  onClick={() => goToPage(Math.min(pageCount, currentPage + 1))}
                 >
                   ›
                 </button>

@@ -27,7 +27,6 @@ const vendors = [
     phone: "+1 (540) 025-1245",
     category: "Computers & Laptop",
     rating: 4.8,
-    reviews: 65,
   },
   {
     name: "Tech Haven",
@@ -38,7 +37,6 @@ const vendors = [
     phone: "+1 (415) 555-0182",
     category: "Phones & Electronics",
     rating: 4.7,
-    reviews: 48,
   },
   {
     name: "Digital World",
@@ -49,7 +47,6 @@ const vendors = [
     phone: "+1 (512) 555-0146",
     category: "Computers & Laptop",
     rating: 4.9,
-    reviews: 92,
   },
   {
     name: "Smart Choice",
@@ -60,7 +57,6 @@ const vendors = [
     phone: "+1 (206) 555-0131",
     category: "Phones & Electronics",
     rating: 4.6,
-    reviews: 37,
   },
   {
     name: "Gadget Central",
@@ -71,7 +67,6 @@ const vendors = [
     phone: "+1 (212) 555-0190",
     category: "Gaming & Accessories",
     rating: 4.8,
-    reviews: 73,
   },
   {
     name: "NextWave Electronics",
@@ -82,7 +77,6 @@ const vendors = [
     phone: "+1 (619) 555-0124",
     category: "Phones & Electronics",
     rating: 4.5,
-    reviews: 26,
   },
   {
     name: "Prime Tech Store",
@@ -93,7 +87,6 @@ const vendors = [
     phone: "+1 (303) 555-0118",
     category: "Computers & Laptop",
     rating: 4.9,
-    reviews: 81,
   },
   {
     name: "Urban Gadgets",
@@ -104,7 +97,6 @@ const vendors = [
     phone: "+1 (503) 555-0162",
     category: "Gaming & Accessories",
     rating: 4.6,
-    reviews: 31,
   },
   {
     name: "Bright Devices",
@@ -115,7 +107,6 @@ const vendors = [
     phone: "+1 (312) 555-0175",
     category: "Phones & Electronics",
     rating: 4.7,
-    reviews: 54,
   },
   {
     name: "The Laptop Lab",
@@ -126,7 +117,6 @@ const vendors = [
     phone: "+1 (617) 555-0143",
     category: "Computers & Laptop",
     rating: 4.9,
-    reviews: 106,
   },
   {
     name: "PlayPoint",
@@ -137,7 +127,6 @@ const vendors = [
     phone: "+1 (305) 555-0126",
     category: "Gaming & Accessories",
     rating: 4.5,
-    reviews: 19,
   },
   {
     name: "Everyday Electronics",
@@ -148,7 +137,6 @@ const vendors = [
     phone: "+1 (323) 555-0199",
     category: "Phones & Electronics",
     rating: 4.8,
-    reviews: 68,
   },
 ];
 
@@ -322,7 +310,6 @@ function VendorSection() {
                     <div className="vendor-rating">
                       <FaStar />
                       <strong>{vendor.rating}</strong>
-                      <small>({vendor.reviews})</small>
                     </div>
                   </div>
                   <div className="vendor-products-count">

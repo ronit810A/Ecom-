@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import useCategories from "../../hooks/useCategories";
 import { useEffect, useRef, useState } from "react";
 import allCategoriesIcon from "../../assets/open.svg";
 import computerIcon from "../../assets/computer.svg";
@@ -16,9 +17,11 @@ import desktopPcIcon from "../../assets/desktop-pc.svg";
 import speakerIcon from "../../assets/speaker.svg";
 import bluetoothHeadphonesIcon from "../../assets/bluetooth-headphones.svg";
 import computerDecorIcon from "../../assets/computer-decor.svg";
+import cameraIcon from "../../assets/camera.svg";
+
 import "../../Css/header.css";
 
-const categories = [
+const staticCategories = [
   {
     label: "All categories",
     icon: allCategoriesIcon,
@@ -195,7 +198,41 @@ const categories = [
   },
 ];
 
+const categoryMapping = {
+  Computers: "Computers & Accessories",
+  "Phones & Tablets": "Cell Phones",
+  Gaming: "Gaming Gadgets",
+  Wearables: "Smart watches",
+  "TV & Audio": "Speakers",
+};
+
 function SideBarHeader() {
+  const {
+    categories: databaseCategories,
+    loading: categoriesLoading,
+    error: categoriesError,
+  } = useCategories();
+
+  const categories = [
+    staticCategories[0],
+
+    ...databaseCategories.map((category) => {
+      const existing = staticCategories.find(
+        (item) =>
+          item.label === (categoryMapping[category.name] || category.name),
+      );
+
+      return {
+        id: category.id,
+        label: category.name,
+        icon:
+          category.name === "Cameras"
+            ? cameraIcon
+            : existing?.icon || computerDecorIcon,
+        options: existing?.options || [],
+      };
+    }),
+  ];
   const [activeCategory, setActiveCategory] = useState(null);
   const [isExpanded, setIsExpanded] = useState(false);
   const [flyoutPosition, setFlyoutPosition] = useState({ left: 66 });
@@ -251,10 +288,22 @@ function SideBarHeader() {
           left: `${flyoutPosition.left}px`,
         }}
       >
+        <Link
+          className="header-sidebar-option"
+          to={`/shop?category=${encodeURIComponent(category.label)}`}
+          onClick={() => {
+            setActiveCategory(null);
+            setIsExpanded(false);
+          }}
+          role="menuitem"
+        >
+          View all {category.label}
+        </Link>
+
         {category.options.map((option) => (
           <Link
             className="header-sidebar-option"
-            to={`/shop?q=${encodeURIComponent(option)}`}
+            to={`/shop?category=${encodeURIComponent(category.label)}&q=${encodeURIComponent(option)}`}
             onClick={() => setActiveCategory(null)}
             role="menuitem"
             key={option}
@@ -319,6 +368,11 @@ function SideBarHeader() {
           id="header-sidebar-expanded"
           aria-label="All categories"
         >
+          {categoriesLoading && <p className="p-3">Loading categories...</p>}
+
+          {categoriesError && (
+            <p className="p-3 text-danger">Unable to load categories.</p>
+          )}
           {categories.slice(1).map((category) => (
             <div className="header-sidebar-expanded-item" key={category.label}>
               <button

@@ -2,25 +2,16 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { FiArrowLeft, FiChevronRight, FiRefreshCw, FiShoppingCart, FiTrash2 } from "react-icons/fi";
 import { FaStar } from "react-icons/fa";
-import { formatProductPrice } from "../ShopPageData/shop-products";
-import { catalogProducts } from "../ProductPageData/product-catalog";
+import { formatProductPrice, stockLabel, canBuy, cartSummary } from "../../data/product";
+import useProducts from "../../hooks/useProducts";
 
 function CartSection({ cart, addToCart, decreaseQuantity, removeFromCart }) {
+  const products = useProducts();
   const [selected, setSelected] = useState([]);
   const [country, setCountry] = useState("United Kingdom");
   const [message, setMessage] = useState("");
   const [couponMessage, setCouponMessage] = useState("");
-  const quantities = new Map();
-  for (const id of cart) {
-    quantities.set(id, (quantities.get(id) ?? 0) + 1);
-  }
-
-  const items = catalogProducts.filter(({ id }) => quantities.has(id)).map((product) => {
-    const quantity = quantities.get(product.id);
-    const unitPriceCents = Math.round(product.price * 100);
-    return { ...product, quantity, lineSubtotalCents: unitPriceCents * quantity };
-  });
-  const subtotalCents = items.reduce((sum, item) => sum + item.lineSubtotalCents, 0);
+  const { items, blocked, subtotal: subtotalCents } = cartSummary(products, cart);
   const shippingCents = country === "United Kingdom" ? 0 : Math.round(subtotalCents * 0.05);
   const allSelected = items.length > 0 && items.every(({ id }) => selected.includes(id));
 
@@ -80,7 +71,7 @@ function CartSection({ cart, addToCart, decreaseQuantity, removeFromCart }) {
                   </tr>
                 </thead>
                 <tbody>
-                  {items.map(({ id, name, image, price, quantity, lineSubtotalCents }) => {
+                  {items.map(({ id, name, image, price, stock, reviewCount, remaining, quantity, cents }) => {
                     return (
                       <tr key={id}>
                         <td>
@@ -96,13 +87,14 @@ function CartSection({ cart, addToCart, decreaseQuantity, removeFromCart }) {
                         <td>
                           <div className="wishlist-product">
                             <Link to={`/shop/product/${id}`}>
-                            <img src={image} alt={name} width="104" height="104" />
+                            {image && <img src={image} alt={name} width="104" height="104" />}
                           </Link>
                             <div>
                             <strong><Link className="product-name-link" to={`/shop/product/${id}`}>{name}</Link></strong>
-                              <span className="wishlist-product-rating" aria-label="5 stars, 65 ratings">
+                              <small>{stockLabel(stock)}</small>
+                              <span className="wishlist-product-rating">
                                 {[1, 2, 3, 4, 5].map((star) => <FaStar key={star} aria-hidden="true" />)}
-                                <small aria-hidden="true">(65)</small>
+                                {reviewCount != null && <small>({reviewCount})</small>}
                               </span>
                             </div>
                           </div>
@@ -112,10 +104,10 @@ function CartSection({ cart, addToCart, decreaseQuantity, removeFromCart }) {
                           <div className="wishlist-quantity">
                             <button type="button" aria-label={`Decrease quantity of ${name}`} disabled={quantity === 1} onClick={() => decreaseQuantity(id)}>−</button>
                             <output aria-label={`Quantity of ${name}`}>{quantity}</output>
-                            <button type="button" aria-label={`Increase quantity of ${name}`} onClick={() => addToCart(id)}>+</button>
+                            <button type="button" aria-label={`Increase quantity of ${name}`} disabled={!canBuy({ price, stock }) || !remaining} onClick={() => addToCart(id)}>+</button>
                           </div>
                         </td>
-                        <td className="wishlist-price">{formatProductPrice(lineSubtotalCents / 100)}</td>
+                        <td className="wishlist-price">{cents == null ? "Unavailable" : formatProductPrice(cents / 100)}</td>
                         <td>
                           <button className="wishlist-remove" type="button" aria-label={`Remove ${name}`} onClick={() => removeItems([id])}>
                             <FiTrash2 aria-hidden="true" />
@@ -176,6 +168,7 @@ function CartSection({ cart, addToCart, decreaseQuantity, removeFromCart }) {
           </div>
 
           <aside className="cart-summary" aria-label="Order summary">
+            {blocked ? <p role="alert">Remove unavailable items or reduce quantities to continue.</p> : <>
             <dl>
               <div><dt>Subtotal</dt><dd>{formatProductPrice(subtotalCents / 100)}</dd></div>
               <div><dt>Shipping</dt><dd>{shippingCents ? formatProductPrice(shippingCents / 100) : "Free"}</dd></div>
@@ -185,6 +178,7 @@ function CartSection({ cart, addToCart, decreaseQuantity, removeFromCart }) {
             <Link className="wishlist-cart-button" to="/checkout" state={{ country }}>
               Proceed to Checkout
             </Link>
+            </>}
             <p role="status">{message}</p>
           </aside>
         </div>

@@ -1,6 +1,7 @@
-import { topSellingProducts } from "./home-products";
+import DiscountBadge from "../DiscountBadge";
+import useProducts from "../../hooks/useProducts";
+import { formatProductPrice } from "../../data/product";
 import ProductLink from "../ProductPageData/product-link";
-import { formatProductPrice } from "../ShopPageData/shop-products";
 import { useRef } from "react";
 import SliderModule from "react-slick";
 import { FaStar } from "react-icons/fa";
@@ -8,17 +9,12 @@ import sellingBannerImage from "../../assets/bg-topsell.png";
 
 const Slider = SliderModule.default;
 
-const productSlides = Array.from(
-  { length: Math.ceil(topSellingProducts.length / 6) },
-  (_, index) => topSellingProducts.slice(index * 6, index * 6 + 6),
-);
-
 const sliderSettings = {
   accessibility: true,
   arrows: false,
   dots: false,
-  infinite: productSlides.length > 1,
-  autoplay: productSlides.length > 1,
+  infinite: false,
+  autoplay: false,
   autoplaySpeed: 4000,
   pauseOnHover: true,
   pauseOnFocus: true,
@@ -34,7 +30,8 @@ const sliderSettings = {
 function TopSellingProduct({ product }) {
   return (
     <article className="top-selling-product">
-      <div className="top-selling-product-image">
+      <div className="top-selling-product-image position-relative">
+        <DiscountBadge product={product} className="deal-product-discount" />
         <ProductLink id={product.id} className="home-product-image-link">
           <img src={product.image} alt={product.name} loading="lazy" />
         </ProductLink>
@@ -44,18 +41,17 @@ function TopSellingProduct({ product }) {
         <h4><ProductLink id={product.id}>{product.name}</ProductLink></h4>
         <div
           className="top-selling-product-rating"
-          aria-label="Rated 5 out of 5"
         >
           <span aria-hidden="true">
             {Array.from({ length: 5 }, (_, index) => (
               <FaStar key={index} />
             ))}
           </span>
-          <small>({product.reviews})</small>
+          {product.reviewCount != null && <small>({product.reviewCount})</small>}
         </div>
         <div className="top-selling-product-prices">
           <strong>{formatProductPrice(product.price)}</strong>
-          <del>{formatProductPrice(product.oldPrice)}</del>
+          {product.price != null && product.oldPrice > product.price && <del>{formatProductPrice(product.oldPrice)}</del>}
         </div>
       </div>
     </article>
@@ -63,6 +59,12 @@ function TopSellingProduct({ product }) {
 }
 
 function TopSellingSection() {
+  const products = useProducts();
+  const topSellingProducts = products.filter((product) => product.section === "topSellingProducts");
+  const productSlides = Array.from(
+    { length: Math.ceil(topSellingProducts.length / 6) },
+    (_, index) => topSellingProducts.slice(index * 6, index * 6 + 6),
+  );
   const sliderRef = useRef(null);
 
   const showPreviousSlide = () => {
@@ -109,7 +111,7 @@ function TopSellingSection() {
               className="top-selling-slider"
               aria-label="Top selling products"
             >
-              <Slider {...sliderSettings} ref={sliderRef}>
+              <Slider {...sliderSettings} infinite={productSlides.length > 1} autoplay={productSlides.length > 1} ref={sliderRef}>
                 {productSlides.map((products, slideIndex) => (
                   <div className="top-selling-slide" key={slideIndex}>
                     <div className="top-selling-product-grid">

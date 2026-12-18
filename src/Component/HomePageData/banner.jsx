@@ -1,3 +1,4 @@
+import useProducts from "../../hooks/useProducts";
 import { Link } from "react-router-dom";
 import ProductLink from "../ProductPageData/product-link";
 import React from "react";
@@ -17,7 +18,7 @@ const slides = [
     description:
       "Curabitur id lectus in felis hendrerit efficitur quis quis lectus. Donec sollicitudin elit eu ipsum maximus blandit. Curabitur blandit tempus consectetur.",
     slideClass: "hero-slide-a",
-    category: "Phones & Tablets",
+    productId: 506,
   },
   {
     subtitle: "Trending Now",
@@ -26,7 +27,7 @@ const slides = [
     description:
       "Curabitur id lectus in felis hendrerit efficitur quis quis lectus. Donec sollicitudin elit eu ipsum maximus blandit. Curabitur blandit tempus consectetur.",
     slideClass: "hero-slide-b",
-    category: "Computers",
+    productId: 201,
   },
   {
     subtitle: "Top Sale This Month",
@@ -35,10 +36,22 @@ const slides = [
     description:
       "Curabitur id lectus in felis hendrerit efficitur quis quis lectus. Donec sollicitudin elit eu ipsum maximus blandit. Curabitur blandit tempus consectetur.",
     slideClass: "hero-slide-c",
-    category: "Gaming",
+    productId: 509,
   },
 ];
 function BannerSection() {
+  const products = useProducts();
+  const dynamicSlides = slides.map((slide) => {
+    const product = products.find(
+      (product) => Number(product.id) === slide.productId,
+    );
+
+    return {
+      ...slide,
+      category: product?.category || "",
+    };
+  });
+  const p501 = products.find((product) => Number(product.id) === 501);
   const settings = {
     dots: true,
     infinite: true,
@@ -60,7 +73,7 @@ function BannerSection() {
             <div className="col-lg-8">
               <div className="hero-slider-section">
                 <Slider {...settings}>
-                  {slides.map((item, index) => (
+                  {dynamicSlides.map((item, index) => (
                     <div key={index}>
                       <div className={`hero-slide ${item.slideClass}`}>
                         <div className="hero-content">
@@ -75,9 +88,20 @@ function BannerSection() {
                             </div>
                           </div>
                           <div className="hero-buttons">
-                            <Link className="shop-btn" to={`/shop?category=${encodeURIComponent(item.category)}`}>Shop now</Link>
+                            <Link
+                              className="shop-btn"
+                              to={
+                                item.category
+                                  ? `/shop?category=${encodeURIComponent(item.category)}`
+                                  : "/shop"
+                              }
+                            >
+                              Shop now
+                            </Link> 
 
-                            <Link className="learn-btn" to="/about-us">Learn more</Link>
+                            <Link className="learn-btn" to="/about-us">
+                              Learn more
+                            </Link>
                           </div>
                         </div>
                       </div>
@@ -93,7 +117,11 @@ function BannerSection() {
                     <span className="promo-card-kicker">
                       <span>10%</span> SALE OFF
                     </span>
-                    <h3><ProductLink id={501} className="home-promo-product-link">Apple Watch Series 7</ProductLink></h3>
+                    <h3>
+                      <ProductLink id={501} className="home-promo-product-link">
+                        {p501?.name ?? <> Apple Watch Series 7 </>}
+                      </ProductLink>
+                    </h3>
                     <p>
                       Don&apos;t miss the last<br></br> opportunity.
                     </p>

@@ -116,7 +116,11 @@ section.banner-section {
   margin-bottom: inherit;
 }
 
-.promo-card-button {
+.promo-card .promo-card-button {
+  --promo-button-background: #ff9635;
+  --promo-button-hover: #ac4609;
+  position: relative;
+  z-index: 1;
   margin-top: 20px;
   display: inline-flex;
   align-items: center;
@@ -124,19 +128,35 @@ section.banner-section {
   padding: 10px 22px;
   border: 0;
   border-radius: 4px;
-  background: #ff9635;
+  background: var(--promo-button-background);
   color: #fff;
   font-size: 14px;
   font-weight: 700;
+  text-decoration: none;
   cursor: pointer;
+  transition: background-color 160ms ease, box-shadow 160ms ease;
 }
 
 .promo-card--watch .promo-card-button {
-  background: #405c91;
+  --promo-button-background: #405c91;
+  --promo-button-hover: #263d66;
 }
 
-.promo-card-button:hover {
-  filter: brightness(0.92);
+.promo-card .promo-card-button:is(:hover, :focus-visible) {
+  background: var(--promo-button-hover);
+  color: #fff;
+  box-shadow: 0 3px 8px rgb(38 61 102 / 22%);
+}
+
+.promo-card .promo-card-button:focus-visible {
+  outline: 2px solid #263d66;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .promo-card .promo-card-button {
+    transition: none;
+  }
 }
 
 .hero-content {
@@ -748,7 +768,7 @@ section.banner-section {
   content: "";
 }
 
-:is(.seller-add-to-cart, .deal-add-to-cart, .sale-card-link, .sale-card-button, .promo-card-button, .category-promo-button) {
+:is(.seller-add-to-cart, .deal-add-to-cart, .sale-card-link, .sale-card-button, .category-promo-button) {
   position: relative;
   z-index: 1;
 }

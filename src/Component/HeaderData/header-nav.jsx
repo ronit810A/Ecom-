@@ -1,3 +1,5 @@
+import { useAuth } from "../../hooks/auth";
+import useCategories from "../../hooks/useCategories";
 import {
   FaBars,
   FaChevronDown,
@@ -12,16 +14,6 @@ import { useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import logo from "../../assets/logo.svg";
 import "../../Css/header.css";
-
-const categories = [
-  "All categories",
-  "Computers",
-  "Phones & Tablets",
-  "Gaming",
-  "Wearables",
-  "TV & Audio",
-  "Cameras",
-];
 
 const navigationLinks = [
   { label: "Home", href: "/" },
@@ -42,6 +34,22 @@ const pageLinks = [
 ];
 
 function HeaderNav({ wishlistCount, cartCount }) {
+  const { user } = useAuth();
+  const {
+    categories,
+    loading: categoriesLoading,
+    error: categoriesError,
+  } = useCategories();
+  const accountPath = user?.role === "admin" ? "/admin" : "/account";
+  const links = user
+    ? pageLinks
+        .filter((link) => link.to !== "/register")
+        .map((link) =>
+          link.to === "/login"
+            ? { label: "My account", to: accountPath }
+            : link,
+        )
+    : pageLinks;
   const navigate = useNavigate();
   const [pagesOpen, setPagesOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -61,7 +69,12 @@ function HeaderNav({ wishlistCount, cartCount }) {
         menuToggle.current.focus();
       }}
     >
-      <Link className="store-header-brand" to="/" aria-label="Ecom home" onClick={closeMenu}>
+      <Link
+        className="store-header-brand"
+        to="/"
+        aria-label="Ecom home"
+        onClick={closeMenu}
+      >
         <img src={logo} alt="Ecom" />
       </Link>
       <button
@@ -71,27 +84,50 @@ function HeaderNav({ wishlistCount, cartCount }) {
         aria-expanded={menuOpen}
         aria-controls="store-main-navigation"
         aria-label={menuOpen ? "Close navigation" : "Open navigation"}
-        onClick={() => menuOpen ? closeMenu() : setMenuOpen(true)}
+        onClick={() => (menuOpen ? closeMenu() : setMenuOpen(true))}
       >
-        {menuOpen ? <FaTimes aria-hidden="true" /> : <FaBars aria-hidden="true" />}
+        {menuOpen ? (
+          <FaTimes aria-hidden="true" />
+        ) : (
+          <FaBars aria-hidden="true" />
+        )}
       </button>
 
-      <form className="store-header-search" role="search" onSubmit={(event) => {
-        event.preventDefault();
-        const data = new FormData(event.currentTarget);
-        const params = new URLSearchParams();
-        const query = data.get("q").trim();
-        if (query) params.set("q", query);
-        if (data.get("category")) params.set("category", data.get("category"));
-        navigate({ pathname: "/shop", search: params.toString() });
-        closeMenu();
-      }}>
+      <form
+        className="store-header-search"
+        role="search"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const data = new FormData(event.currentTarget);
+          const params = new URLSearchParams();
+          const query = data.get("q").trim();
+          if (query) params.set("q", query);
+          if (data.get("category"))
+            params.set("category", data.get("category"));
+          navigate({ pathname: "/shop", search: params.toString() });
+          closeMenu();
+        }}
+      >
         <label className="store-header-search-category">
           <span className="visually-hidden">Search category</span>
           <select name="category" defaultValue="">
-            {categories.map((category) => (
-              <option key={category} value={category === categories[0] ? "" : category}>{category}</option>
-            ))}
+            <option value="">All categories</option>
+
+            {categoriesLoading && (
+              <option disabled>Loading categories...</option>
+            )}
+
+            {categoriesError && (
+              <option disabled>Unable to load categories</option>
+            )}
+
+            {!categoriesLoading &&
+              !categoriesError &&
+              categories.map((category) => (
+                <option key={category.id} value={category.name}>
+                  {category.name}
+                </option>
+              ))}
           </select>
           <FaChevronDown aria-hidden="true" />
         </label>
@@ -101,7 +137,11 @@ function HeaderNav({ wishlistCount, cartCount }) {
           aria-label="Search for items"
           placeholder="Search for items"
         />
-        <button className="store-header-search-submit" type="submit" aria-label="Search products">
+        <button
+          className="store-header-search-submit"
+          type="submit"
+          aria-label="Search products"
+        >
           <FiSearch aria-hidden="true" />
         </button>
       </form>
@@ -133,8 +173,11 @@ function HeaderNav({ wishlistCount, cartCount }) {
           >
             Pages <FaChevronDown aria-hidden="true" />
           </button>
-          <div id="store-page-navigation" className="store-header-page-dropdown">
-            {pageLinks.map(({ label, to }) => (
+          <div
+            id="store-page-navigation"
+            className="store-header-page-dropdown"
+          >
+            {links.map(({ label, to }) => (
               <Link key={to} to={to} onClick={closeMenu}>
                 {label}
               </Link>
@@ -149,7 +192,11 @@ function HeaderNav({ wishlistCount, cartCount }) {
       </nav>
 
       <nav className="store-header-actions" aria-label="Account and shopping">
-        <Link to="/login" aria-label="Account" onClick={closeMenu}>
+        <Link
+          to={user ? accountPath : "/login"}
+          aria-label="Account"
+          onClick={closeMenu}
+        >
           <FaUser aria-hidden="true" />
         </Link>
         <Link

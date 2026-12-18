@@ -1,8 +1,13 @@
+import { formatProductPrice } from "../../data/product";
+import useProducts from "../../hooks/useProducts";
 import { Link } from "react-router-dom";
 import ProductLink from "../ProductPageData/product-link";
 import { IoMdArrowDropright } from "react-icons/io";
 
 function CategorySection() {
+  const products = useProducts();
+  const p505 = products.find((product) => Number(product.id) === 505);
+  const p408 = products.find((product) => Number(product.id) === 408);
   return (
     <section className="category-promo-section">
       <div className="container">
@@ -11,12 +16,12 @@ function CategorySection() {
             <div className="category-promo-copy category-promo-copy--xbox">
               <span className="category-promo-eyebrow">FLAT 20% OFF</span>
               <h3>Microsoft</h3>
-              <h2><ProductLink id={505} className="home-promo-product-link">
+              <h2><ProductLink id={505} className="home-promo-product-link">{p505?.name ?? (<>
                 Xbox
                 <br />
                 Series S
-              </ProductLink></h2>
-              <p>From $3500.00</p>
+               </>)}</ProductLink></h2>
+              <p>{p505?.price != null ? "From " + formatProductPrice(p505.price) : "Price unavailable"}</p>
               <ProductLink id={505} className="category-promo-button">
                 Shop Now <IoMdArrowDropright aria-hidden="true" />
               </ProductLink>
@@ -26,11 +31,11 @@ function CategorySection() {
           <div className="category-promo-cards">
             <article className="category-promo-card category-promo-card--controller">
               <div className="category-promo-copy category-promo-copy--controller">
-                <h2><ProductLink id={408} className="home-promo-product-link">
+                <h2><ProductLink id={408} className="home-promo-product-link">{p408?.name ?? (<>
                   Xbox Core Wireless
                   <br />
                   Controller
-                </ProductLink></h2>
+                 </>)}</ProductLink></h2>
                 <p>Aqua Shift Special Edition</p>
                 <ProductLink id={408} className="category-promo-button category-promo-button--teal">
                   Shop Now <IoMdArrowDropright aria-hidden="true" />

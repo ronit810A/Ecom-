@@ -1,7 +1,8 @@
+import DiscountBadge from "../DiscountBadge";
+import useProducts from "../../hooks/useProducts";
 import { Link } from "react-router-dom";
-import { trendingProducts } from "./home-products";
+import { formatProductPrice } from "../../data/product";
 import ProductLink from "../ProductPageData/product-link";
-import { formatProductPrice } from "../ShopPageData/shop-products";
 import { useState } from "react";
 import { FaBolt, FaExchangeAlt, FaEye, FaHeart, FaStar } from "react-icons/fa";
 
@@ -20,6 +21,8 @@ const productActions = [
 ];
 
 function TrendingSection({ favorites, toggleFavorite, addToCart }) {
+  const products = useProducts();
+  const trendingProducts = products.filter((product) => product.section === "trendingProducts");
   const [activeFilter, setActiveFilter] = useState("all");
 
   const visibleProducts =
@@ -61,9 +64,7 @@ function TrendingSection({ favorites, toggleFavorite, addToCart }) {
           {visibleProducts.map((product) => (
             <article className="seller-product-card" key={product.name}>
               <div className="seller-product-visual">
-                <span className="seller-product-discount">
-                  -{product.discount}%
-                </span>
+                <DiscountBadge product={product} />
                 <div className="seller-product-actions">
                   {productActions.map(({ label, Icon }) => (label === "Quick view" || label === "Quick buy" ? (
                     <ProductLink id={product.id} className="seller-product-action" aria-label={label} key={label}>
@@ -96,23 +97,20 @@ function TrendingSection({ favorites, toggleFavorite, addToCart }) {
                 <h4><ProductLink id={product.id}>{product.name}</ProductLink></h4>
                 <div
                   className="seller-product-rating"
-                  aria-label="Rated 5 out of 5"
                 >
                   <span aria-hidden="true">
                     {Array.from({ length: 5 }, (_, index) => (
                       <FaStar key={index} />
                     ))}
                   </span>
-                  <span className="seller-product-reviews">
-                    ({product.reviewCount})
-                  </span>
+                  {product.reviewCount != null && <span className="seller-product-reviews">({product.reviewCount})</span>}
                 </div>
                 <div className="seller-product-prices">
                   <span className="seller-product-price">{formatProductPrice(product.price)}</span>
-                  <del>{formatProductPrice(product.oldPrice)}</del>
+                  {product.price != null && product.oldPrice > product.price && <del>{formatProductPrice(product.oldPrice)}</del>}
                 </div>
-                <button className="seller-add-to-cart" type="button" onClick={() => addToCart(product.id)}>
-                  Add To Cart
+                <button className="seller-add-to-cart" type="button" disabled={product.price == null || !product.remaining} onClick={() => addToCart(product.id)}>
+                  {product.stock == null ? "Stock unavailable" : !product.stock ? "Out of stock" : "Add To Cart"}
                 </button>
                 <ul className="seller-product-features">
                   {product.features.map((feature) => (

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { FaAmazon, FaFacebook, FaGoogle } from "react-icons/fa";
-import { Link } from "react-router-dom";
+import { useAuth } from "../hooks/auth";
+import { Link, useNavigate } from "react-router-dom";
 import PasswordInput from "../Component/password-input";
 import "../Css/register.css";
 
@@ -19,6 +20,9 @@ const providers = [
 ];
 
 function Register() {
+  const { register } = useAuth();
+  const navigate = useNavigate();
+  const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
 
   function handleChange(event) {
@@ -26,7 +30,7 @@ function Register() {
     setMessage("");
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
     const { password, confirmPassword } = event.currentTarget.elements;
 
@@ -36,7 +40,20 @@ function Register() {
       return;
     }
 
-    setMessage("Account registration is currently unavailable.");
+    const data = new FormData(event.currentTarget);
+    if (new TextEncoder().encode(password.value).length > 72) {
+      setMessage("Password must be at most 72 bytes.");
+      return;
+    }
+    setBusy(true);
+    try {
+      await register({ ...Object.fromEntries(data), consent: data.has("consent") });
+      navigate("/login", { state: { registered: true }, replace: true });
+    } catch (error) {
+      setMessage(error.status ? error.message : "Registration failed. Please try again.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -63,6 +80,7 @@ function Register() {
                     name={name}
                     type={type}
                     autoComplete={autoComplete}
+                    maxLength={{ fullName: 100, email: 254, username: 50 }[name]}
                     required
                   />
                 )}
@@ -76,7 +94,7 @@ function Register() {
                 <Link to="/terms-and-conditions">Terms and Conditions</Link>.
               </div>
             </div>
-            <button className="register-submit" type="submit">Sign up</button>
+            <button disabled={busy} className="register-submit" type="submit">Sign up</button>
             <p className="register-message" role="status">{message}</p>
           </form>
           <p className="register-sign-in">Already have an account? <Link to="/login">Log in</Link></p>
