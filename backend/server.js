@@ -24,7 +24,7 @@ app.use(
   cors({
     origin: origins,
     credentials: true,
-    methods: ["GET", "POST", "PUT", "DELETE"],
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
     allowedHeaders: ["Content-Type", "X-CSRF-Token"],
   }),
 );
@@ -56,16 +56,21 @@ app.use(
 );
 
 app.use("/api", checkCsrf);
-app.use(["/api/auth", "/api/admin"], (req, res, next) => {
+app.use(["/api/auth", "/api/admin", "/api/addresses", "/api/orders"], (req, res, next) => {
   res.set("Cache-Control", "no-store");
   next();
 });
 app.use("/api/auth", require("./routes/auth"));
+const { addresses, orders, adminOrders, customerOnly } = require("./routes/checkout");
+app.use("/api/addresses", requireAuth, customerOnly, addresses);
+app.use("/api/orders", requireAuth, customerOnly, orders);
 app.use("/api/admin", requireAuth, requireAdmin);
+app.use("/api/admin/orders", adminOrders);
 app.get("/api/admin/me", (req, res) => res.json({ user: req.user }));
 
 app.use("/api/admin/products", adminProductRoutes);
 app.use("/api/admin/categories", adminCategoryRoutes);
+app.use("/api/admin/customers", require("./routes/adminCustomerRoutes"));
 app.use("/api/admin/brands", adminBrandRoutes);
 
 app.use("/api/admin/upload", adminUploadRoutes);

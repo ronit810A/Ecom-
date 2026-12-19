@@ -25,6 +25,7 @@ import { LuTicketPercent } from "react-icons/lu";
 import { profile } from "./sample";
 import useProducts, { useProductsStatus } from "../hooks/useProducts";
 import { Avatar, IconButton } from "./ui";
+import Customers from "./Customers";
 import { Overview, Activity, Collection } from "./Overview";
 import { ProductList, ProductForm } from "./Products";
 
@@ -352,6 +353,8 @@ export default function AdminPreview() {
         <main key={page + search}>
           {page === "Dashboard" || page === "Sales Reports" ? (
             <Overview go={go} items={items} report={page === "Sales Reports"} />
+          ) : page === "Customers" ? (
+            <Customers />
           ) : page === "All Products" || page === "Inventory" ? (
             <ProductList
               items={items}

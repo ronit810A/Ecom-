@@ -1,7 +1,8 @@
 
+import { OrderList } from "../Component/Orders";
 import { useState } from "react";
 import { FiCalendar, FiChevronDown, FiPlus } from "react-icons/fi";
-import { money, orders, profile } from "./sample";
+import { money, profile } from "./sample";
 import { Avatar, Heading, More, Panel, Thumb } from "./ui";
 import { Metrics, OrderChart, Revenue, Sales } from "./Charts";
 import useCategories from "../hooks/useCategories";
@@ -32,33 +33,13 @@ function brandLogoUrl(logo) {
 // Orders
 // ========================================
 
-function Orders({ go, full = false }) {
+function Orders({ go, full = false, search }) {
   return (
     <Panel
       title={full ? "Order History" : "Recent Orders"}
       action={!full && <More onClick={() => go("Orders")} />}
     >
-      <div className="table-responsive">
-        <table className="data-table">
-          <thead>
-            <tr>
-              <th>Order ID</th>
-              <th>Customer</th>
-              <th>Date</th>
-              <th>Amount</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            <tr>
-              <td colSpan={5} className="empty">
-                Order data is not connected yet.
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <OrderList admin recent={!full} search={search} />
     </Panel>
   );
 }
@@ -626,7 +607,6 @@ export function Collection({ page, items, search }) {
 
     Brands: brands,
 
-    Customers: orders,
 
     Coupons: [
       ["WINTER15", "15% off"],
@@ -983,21 +963,7 @@ export function Collection({ page, items, search }) {
               key={row.id || String(row)}
             >
 
-              {/* ========================================
-                  Customers Listing
-              ======================================== */}
-
-              {page === "Customers" ? (
-                <>
-                  <div className="identity">
-                    <Avatar id={row.avatar} />
-                    {row.name}
-                  </div>
-
-                  <small>Last order {row.id}</small>
-                </>
-
-              ) : page === "Categories" ? (
+              {page === "Categories" ? (
 
                 /* Categories Listing */
 

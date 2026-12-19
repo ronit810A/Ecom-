@@ -1,3 +1,4 @@
+import { OrderPage } from "./Component/Orders";
 import Account from "./Pages/account";
 import React from "react";
 import {
@@ -71,7 +72,7 @@ function BodyPageClass() {
           ? "login"
           : /^\/shop\/product\/\d+$/.test(normalizedPath)
             ? "product"
-            : pagePaths.includes(normalizedPath)
+            : /^\/orders\/\d+$/.test(normalizedPath) ? "checkout" : pagePaths.includes(normalizedPath)
               ? normalizedPath === "/"
                 ? "home"
                 : normalizedPath.slice(1)
@@ -376,7 +377,7 @@ function Storefront() {
               path="/checkout"
               element={
                 <CatalogState allowEmpty>
-                  <Checkout cart={cart} />
+                  <Checkout cart={cart} clearCart={() => setCart([])} />
                 </CatalogState>
               }
             />
@@ -389,6 +390,7 @@ function Storefront() {
               element={<TermsAndConditions />}
             />
             <Route path="/register" element={<Register />} />
+            <Route path="/orders/:id" element={<OrderPage />} />
             <Route path="/account" element={<Account />} />
             <Route path="/admin/login" element={<Login key="admin" admin />} />
             <Route path="/admin/*" element={<Account admin />} />

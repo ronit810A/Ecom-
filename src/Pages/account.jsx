@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Navigate } from "react-router-dom";
 import { useAuth } from "../hooks/auth";
 import "../Css/login.css";
+import AddressBook from "../Component/AddressBook";
+import { OrderList } from "../Component/Orders";
 
 export default function Account({ admin = false }) {
   const { user, loading, error, logout } = useAuth();
@@ -26,6 +28,13 @@ export default function Account({ admin = false }) {
         }}>Sign out</button>
         <p className="register-message" role="status">{message}</p>
       </section>
+      {!admin && user.role === "customer" && <div key={user.id} className="mt-4">
+        <section className="navigation-panel mb-4">
+          <h2>Order history</h2>
+          <OrderList />
+        </section>
+        <div className="navigation-panel"><AddressBook /></div>
+      </div>}
     </main>
   );
 }

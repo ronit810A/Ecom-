@@ -55,6 +55,13 @@ function login(role) {
         const connection = await db.getConnection();
         try {
             await connection.beginTransaction();
+            // Serialize session creation with account deactivation.
+            const [active] = await connection.execute(
+                "SELECT id FROM users WHERE id = ? AND role = ? AND is_active = 1 FOR UPDATE", [id, role]);
+            if (!active.length) {
+                await connection.rollback();
+                return deny();
+            }
             await connection.execute("DELETE FROM user_sessions WHERE token_hash = ?", [sessionHash(req)]);
             await connection.execute(
                 `INSERT INTO user_sessions (user_id, token_hash, remember_me, expires_at, created_at, last_used_at)

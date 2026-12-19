@@ -1,4 +1,6 @@
-import { useId, useState } from "react";
+import { useRemote } from "../hooks/useOrders";
+import { request } from "../hooks/auth";
+import { useEffect, useId, useState } from "react";
 import { FiBox, FiDollarSign, FiShoppingBag, FiUsers } from "react-icons/fi";
 import { Panel } from "./ui";
 
@@ -59,10 +61,31 @@ function Trace({ values, width, height, max, color, dashed }) {
 }
 
 export function Metrics({ items = [] }) {
+  const [orderCount,setOrderCount] = useState("...");
+  const [count, setCount] = useState("...");
+  useEffect(() => {
+    let current = true;
+    function refresh() {
+      request("/admin/orders?limit=1")
+        .then(({ total }) => { if (current) setOrderCount(total); })
+        .catch(() => { if (current) setOrderCount("Unavailable"); });
+      request("/admin/customers?limit=1")
+        .then(({ total }) => { if (current) setCount(total); })
+        .catch(() => { if (current) setCount("Unavailable"); });
+    }
+    refresh();
+    window.addEventListener("focus", refresh);
+    const timer = setInterval(refresh, 60000);
+    return () => {
+      current = false;
+      clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+    };
+  }, []);
   const realStats = [
     ["Total Products", items.length, FiBox],
-    ["Total Orders", "N/A", FiShoppingBag],
-    ["Total Customers", "N/A", FiUsers],
+    ["Total Orders", orderCount, FiShoppingBag],
+    ["Total Customers", count, FiUsers],
     ["Total Revenue", "N/A", FiDollarSign],
   ];
 
@@ -84,7 +107,7 @@ export function Metrics({ items = [] }) {
           <strong>{value}</strong>
 
           <small>
-            {i === 0 ? "Total database products" : "Not connected yet"}
+            {i === 0 ? "Total database products" : i === 1 ? "Includes test orders" : i === 2 ? "Registered customers" : "Not connected yet"}
           </small>
         </div>
       ))}
@@ -123,10 +146,15 @@ export function Sales({ period }) {
 }
 
 export function OrderChart({ period }) {
+  const { data,error,reload } = useRemote("/admin/orders/summary?days="+period);
+  useEffect(() => {
+    window.addEventListener("orders-updated",reload);
+    return () => window.removeEventListener("orders-updated",reload);
+  },[reload]);
   return (
     <Panel title="Order Status" className="order-chart">
       <div className="empty">
-        <p>Order data is not connected yet.</p>
+        <div>{error || (!data ? "Loading..." : data.length ? data.map(row=><p key={row.status}>{row.status} &middot; {row.count}</p>) : "No orders yet.")}</div>
         <small>Last {period} days</small>
       </div>
     </Panel>

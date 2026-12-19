@@ -55,7 +55,7 @@ export function cartSummary(products, cart) {
   return { items, blocked, subtotal };
 }
 
-function resolveProductImage(image) {
+export function resolveProductImage(image) {
   if (!image) return "";
 
   if (image.startsWith("/uploads/products/") && import.meta.env.DEV) {

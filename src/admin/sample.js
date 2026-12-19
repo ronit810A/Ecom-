@@ -37,25 +37,7 @@ export const products = [
   image: "/images/" + image + ".png",
   status: index === 9 ? "Draft" : "Active",
 }));
-export const orders = [
-  ["Olivia Bennett", 249, "Delivered", 3],
-  ["James Wilson", 899, "Processing", 2],
-  ["Sophia Davis", 499, "Shipped", 5],
-  ["Ethan Brooks", 1299, "Delivered", 1],
-  ["Mia Taylor", 399, "Cancelled", 7],
-  ["Daniel Carter", 699, "Processing", 4],
-  ["Amelia Clark", 1999, "Shipped", 6],
-  ["Lucas Green", 799, "Delivered", 8],
-].map(([name, total, status, avatar], i) => ({
-  id: "#EC-" + (10482 - i),
-  name,
-  total,
-  status,
-  avatar,
-  date: "Dec " + (15 - Math.floor(i / 3)) + ", 2026",
-}));
 export const activity = [
-  ["New order #EC-10482", "2 min ago"],
   ["MacBook Pro inventory updated", "18 min ago"],
   ["New customer registered", "35 min ago"],
   ["Winter sale coupon created", "1 hour ago"],
