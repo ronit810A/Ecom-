@@ -2,26 +2,39 @@ import { useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import ProductLink from "../Component/ProductPageData/product-link";
 import AddressBook from "../Component/AddressBook";
-import useProducts from "../hooks/useProducts";
+import useProducts, { useProductsUpdate } from "../hooks/useProducts";
 import { useAuth } from "../hooks/auth";
-import { mutate, useRemote } from "../hooks/useOrders";
+import CouponForm from "../Component/CouponForm";
+import { useCoupon } from "../hooks/useCoupon";
+import { mutate } from "../hooks/useOrders";
 import { cartSummary } from "../data/product";
 import "../Css/navigation-pages.css";
 
-function Review({ body, clearCart, customer }) {
-  const { data, error, reload } = useRemote("/orders/quote", body);
+function Review({ ids, items, clearCart, customer }) {
+  const coupon = useCoupon(customer, items, ids);
+  const { data, error, reload, body } = coupon;
+  const [method, setMethod] = useState("cod");
   const [notes, setNotes] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const { notifyInventoryChange, refreshProducts } = useProductsUpdate();
   const lock = useRef(false);
   const navigate = useNavigate();
+  const form = <CouponForm coupon={coupon} busy={busy} />;
+  if (error && coupon.code) return form;
   if (error)
     return (
       <p role="alert">
         {error} <button onClick={reload}>Retry</button>
       </p>
     );
-  if (!data) return <p role="status">Checking prices and stock...</p>;
+  if (!data)
+    return (
+      <>
+        {form}
+        <p role="status">Checking prices and stock...</p>
+      </>
+    );
 
   async function place() {
     if (lock.current) return;
@@ -37,14 +50,19 @@ function Review({ body, clearCart, customer }) {
         version: data.version,
         key,
         notes,
+        method,
       });
       sessionStorage.removeItem(storage);
+      coupon.update("");
       clearCart();
+      notifyInventoryChange();
       navigate("/orders/" + order.id, {
         replace: true,
         state: { confirmation: true },
       });
     } catch (err) {
+      if (err.status === 409) refreshProducts();
+      if (err.status === 422) reload();
       setMessage(err.message);
       lock.current = false;
       setBusy(false);
@@ -53,6 +71,7 @@ function Review({ body, clearCart, customer }) {
 
   return (
     <>
+      {form}
       <h2>Order review</h2>
       <ul>
         {data.lines.map((line) => (
@@ -65,7 +84,13 @@ function Review({ body, clearCart, customer }) {
         ))}
       </ul>
       <p>
-        Subtotal ${data.subtotal} &middot; Shipping ${data.shipping}
+        Subtotal ${data.subtotal}{" "}
+        {data.couponCode && (
+          <span className="text-break">
+            &middot; Coupon {data.couponCode} -${data.discount}
+          </span>
+        )}{" "}
+        &middot; Shipping ${data.shipping}
       </p>
       <strong>Total ${data.total}</strong>
       <label>
@@ -78,9 +103,29 @@ function Review({ body, clearCart, customer }) {
           onChange={(e) => setNotes(e.target.value)}
         />
       </label>
+      {data.online ? (
+        <label>
+          Payment method (test mode)
+          <select
+            aria-label="Test payment method"
+            className="form-select"
+            value={method}
+            disabled={busy}
+            onChange={(e) => setMethod(e.target.value)}
+          >
+            <option value="cod">Test Cash on Delivery</option>
+            <option value="online" disabled={Number(data.total) === 0}>
+              Online Payment &mdash; Test Mode
+            </option>
+          </select>
+        </label>
+      ) : (
+        <p>Cash on Delivery &middot; Test only.</p>
+      )}
       <p>
-        Cash on Delivery &middot; Test only. No payment or delivery will take
-        place.
+        No money or delivery. This changes inventory.
+        {method === "online" &&
+          " A local admin simulates the result. Stock and coupons are reserved for 15 minutes."}
       </p>
       {!data.enabled && (
         <p role="status">
@@ -94,7 +139,11 @@ function Review({ body, clearCart, customer }) {
       )}
       <button
         className="wishlist-cart-button"
-        disabled={!data.enabled || busy}
+        disabled={
+          !data.enabled ||
+          busy ||
+          (method === "online" && (!data.online || Number(data.total) === 0))
+        }
         onClick={place}
       >
         {busy ? "Submitting..." : "Place test order"}
@@ -105,6 +154,7 @@ function Review({ body, clearCart, customer }) {
 
 export default function Checkout({ cart, clearCart }) {
   const products = useProducts();
+  const { refreshProducts } = useProductsUpdate();
   const { state } = useLocation();
   const { user, loading, error } = useAuth();
   const { items, blocked } = cartSummary(products, cart);
@@ -120,7 +170,8 @@ export default function Checkout({ cart, clearCart }) {
           <p>A customer account is required.</p>
         ) : blocked ? (
           <p role="alert">
-            Some items are unavailable or exceed current stock.
+            Some items are unavailable or have insufficient stock.{" "}
+            <button onClick={refreshProducts}>Refresh stock</button>
           </p>
         ) : !items.length ? (
           <p>
@@ -135,13 +186,8 @@ export default function Checkout({ cart, clearCart }) {
               <Review
                 customer={user.id}
                 clearCart={clearCart}
-                body={{
-                  ...ids,
-                  items: items.map(({ id, quantity }) => ({
-                    productId: id,
-                    quantity,
-                  })),
-                }}
+                ids={ids}
+                items={items}
               />
             )}
           </AddressBook>

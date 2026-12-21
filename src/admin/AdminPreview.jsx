@@ -23,8 +23,9 @@ import {
 } from "react-icons/fi";
 import { LuTicketPercent } from "react-icons/lu";
 import { profile } from "./sample";
-import useProducts, { useProductsStatus } from "../hooks/useProducts";
+import useProducts, { useProductsStatus, useProductsUpdate } from "../hooks/useProducts";
 import { Avatar, IconButton } from "./ui";
+import Coupons from "./Coupons";
 import Customers from "./Customers";
 import { Overview, Activity, Collection } from "./Overview";
 import { ProductList, ProductForm } from "./Products";
@@ -180,7 +181,6 @@ function Header({ toggle, go, notify }) {
           onClick={() => open("notifications")}
         >
           <FiBell />
-          <i />
         </IconButton>
         {menu === "notifications" && (
           <div className="popover-panel notices">
@@ -238,6 +238,7 @@ export default function AdminPreview() {
   }, [page]);
 
   const items = useProducts();
+  const { notifyInventoryChange } = useProductsUpdate();
   const productsStatus = useProductsStatus();
 
   const [edit, setEdit] = useState(null);
@@ -283,7 +284,7 @@ export default function AdminPreview() {
       });
 
       alert(result.message);
-      window.location.reload();
+      notifyInventoryChange();
     } catch (error) {
       alert(error.message);
     }
@@ -313,11 +314,13 @@ export default function AdminPreview() {
           category: item.category,
           brand: item.brand,
           stock: item.stock,
+          expectedStock: edit?.stock,
         }),
       });
 
       alert(result.message);
-      window.location.reload();
+      notifyInventoryChange();
+      go("All Products");
     } catch (error) {
       alert(error.message);
     }
@@ -352,7 +355,9 @@ export default function AdminPreview() {
         <Header toggle={toggle} go={go} notify={handleLogout} />
         <main key={page + search}>
           {page === "Dashboard" || page === "Sales Reports" ? (
-            <Overview go={go} items={items} report={page === "Sales Reports"} />
+            <Overview go={go} report={page === "Sales Reports"} />
+          ) : page === "Coupons" ? (
+            <Coupons />
           ) : page === "Customers" ? (
             <Customers />
           ) : page === "All Products" || page === "Inventory" ? (

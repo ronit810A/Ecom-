@@ -1,6 +1,7 @@
 
 const express = require("express");
 const db = require("../config/db");
+const { editStock } = require("../inventory");
 const path = require("path");
 const fs = require("fs/promises");
 
@@ -398,7 +399,12 @@ router.put("/:id", async (req, res, next) => {
 
     // Update Product in MySQL
 
-    await db.execute(
+    await editStock(
+      id,
+      req.user.id,
+      stock,
+      req.body.expectedStock ?? existingProduct.stock,
+      (conn) => conn.execute(
       `UPDATE products SET
         name = ?,
         description = ?,
@@ -407,7 +413,6 @@ router.put("/:id", async (req, res, next) => {
         discount = ?,
         category = ?,
         brand = ?,
-        stock = ?,
         features = ?,
         image = ?
       WHERE id = ?`,
@@ -419,11 +424,11 @@ router.put("/:id", async (req, res, next) => {
         discount,
         category.trim(),
         brand.trim(),
-        stock,
         JSON.stringify(featureList),
         image,
         id,
       ]
+      )
     );
 
     // Success Response
@@ -461,7 +466,12 @@ router.delete("/:id", async (req, res, next) => {
       });
     }
 
-    // Delete Product from MySQL
+    // The pending_product_id foreign key also protects against a concurrent order.
+    const [pending] = await db.execute(
+      "SELECT id FROM inventory_movements WHERE pending_product_id=? LIMIT 1",[id]);
+    if (pending.length) return res.status(409).json({
+      message: "Cannot delete a product while an order may still be cancelled.",
+    });
 
     const [result] = await db.execute(
       "DELETE FROM products WHERE id = ?",
@@ -484,6 +494,8 @@ router.delete("/:id", async (req, res, next) => {
     });
 
   } catch (error) {
+    if (error.code === "ER_ROW_IS_REFERENCED_2")
+      return res.status(409).json({ message: "Product is required by an active order." });
     next(error);
   }
 });
@@ -518,20 +530,7 @@ router.put("/:id/stock", async (req, res, next) => {
       });
     }
 
-    // Update Stock in MySQL
-
-    const [result] = await db.execute(
-      "UPDATE products SET stock = ? WHERE id = ?",
-      [stock, id]
-    );
-
-    // Check Product Exists
-
-    if (result.affectedRows === 0) {
-      return res.status(404).json({
-        message: "Product not found",
-      });
-    }
+    await editStock(id, req.user.id, stock, req.body.expectedStock);
 
     // Success Response
 

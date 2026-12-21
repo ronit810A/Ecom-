@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node --test tests/auth.test.js tests/orders.test.js",
+    "test": "node --test tests/auth.test.js tests/orders.test.js tests/inventory.test.js tests/coupons.test.js tests/analytics.test.js tests/payments.test.js tests/refunds.test.js",
     "create-admin": "node scripts/create-admin.js",
     "dev": "nodemon server.js"
   },
@@ -25,6 +25,6 @@
     "validator": "^13.15.35"
   },
   "devDependencies": {
-    "nodemon": "^3.1.14"
+    "axe-core": "^4.14.1"
   }
 }

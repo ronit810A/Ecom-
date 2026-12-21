@@ -8,44 +8,51 @@ const db = require("../config/db");
 const createAdmin = require("../scripts/create-admin");
 
 test("isolated checkout, ownership, order management and catalog regression", async (t) => {
-  const conn = await db.getConnection();
-  t.after(async () => {
-    conn.destroy();
-    await db.end();
-  });
-  // MySQL TEMPORARY tables shadow the originals for this one connection only.
-  for (const table of [
-    "users",
-    "user_sessions",
-    "customer_addresses",
-    "orders",
-    "order_items",
-    "products",
-    "brands",
-    "categories",
-  ]) {
-    const [[definition]] = await conn.query("SHOW CREATE TABLE ??", [table]);
-    if (table === "order_items")
-      assert.match(
-        definition["Create Table"],
-        /REFERENCES .products. .* ON DELETE SET NULL/,
-      );
-    const sql = definition["Create Table"]
-      .replace(/^CREATE TABLE/, "CREATE TEMPORARY TABLE")
-      .replace(/,\n\s*CONSTRAINT [^\n,]+/g, "");
-    assert.ok(sql.startsWith("CREATE TEMPORARY TABLE"));
-    await conn.query(sql);
+  const conn = process.env.CHECKOUT_BROWSER ? db : await db.getConnection();
+  if (process.env.CHECKOUT_BROWSER) {
+    await require("./inventoryFixture").fixtures(t);
+  } else {
+    t.after(async () => {
+      conn.destroy();
+      await db.end();
+    });
+    // MySQL TEMPORARY tables shadow the originals for this one connection only.
+    for (const table of [
+      "users",
+      "user_sessions",
+      "customer_addresses",
+      "orders",
+      "order_items",
+      "inventory_movements",
+      "coupons",
+      "coupon_redemptions",
+      "products",
+      "brands",
+      "categories",
+    ]) {
+      const [[definition]] = await conn.query("SHOW CREATE TABLE ??", [table]);
+      if (table === "order_items")
+        assert.match(
+          definition["Create Table"],
+          /REFERENCES .products. .* ON DELETE SET NULL/,
+        );
+      const sql = definition["Create Table"]
+        .replace(/^CREATE TABLE/, "CREATE TEMPORARY TABLE")
+        .replace(/,\n\s*CONSTRAINT [^\n,]+/g, "");
+      assert.ok(sql.startsWith("CREATE TEMPORARY TABLE"));
+      await conn.query(sql);
+    }
+    const isolated = new Proxy(conn, {
+      get(target, key) {
+        if (key === "release") return () => {};
+        const value = target[key];
+        return typeof value === "function" ? value.bind(target) : value;
+      },
+    });
+    t.mock.method(db, "getConnection", async () => isolated);
+    for (const name of ["query", "execute"])
+      t.mock.method(db, name, isolated[name]);
   }
-  const isolated = new Proxy(conn, {
-    get(target, key) {
-      if (key === "release") return () => {};
-      const value = target[key];
-      return typeof value === "function" ? value.bind(target) : value;
-    },
-  });
-  t.mock.method(db, "getConnection", async () => isolated);
-  for (const name of ["query", "execute"])
-    t.mock.method(db, name, isolated[name]);
   const web = express();
   const server = web.listen(0, "127.0.0.1");
   await once(server, "listening");
@@ -65,39 +72,7 @@ test("isolated checkout, ownership, order management and catalog regression", as
   );
   web.use(require("../server"));
 
-  function client() {
-    const jar = new Map();
-    async function send(
-      url,
-      method = "GET",
-      body,
-      expected = 200,
-      csrf = true,
-    ) {
-      const headers = { Origin: origin };
-      if (method !== "GET") {
-        headers["Content-Type"] = "application/json";
-        if (csrf) headers["X-CSRF-Token"] = (await send("auth/csrf")).csrfToken;
-      }
-      headers.Cookie = [...jar].map((pair) => pair.join("=")).join("; ");
-      const response = await fetch(origin + "/api/" + url, {
-        headers,
-        method,
-        body: JSON.stringify(body),
-      });
-      for (const entry of response.headers.getSetCookie()) {
-        const [key, value] = entry.split(";")[0].split("=");
-        jar.set(key, value);
-      }
-      assert.equal(
-        response.status,
-        expected,
-        method + " " + url + " returned " + response.status,
-      );
-      return response.status === 204 ? null : response.json();
-    }
-    return send;
-  }
+  const client = () => require("./apiClient")(origin);
   const a = client(),
     b = client(),
     admin = client();
@@ -215,12 +190,14 @@ test("isolated checkout, ownership, order management and catalog regression", as
   );
   await a("orders", "POST", order, 500);
   assert.equal((await a("orders")).total, 0);
+  assert.equal((await conn.query("SELECT stock FROM products"))[0][0].stock, 5);
   await conn.query("ALTER TABLE order_items DROP COLUMN required_test_value");
   const { id } = await a("orders", "POST", order, 201);
   assert.equal((await a("orders", "POST", order)).id, id);
   await a("orders", "POST", { ...order, notes: "different" }, 409);
   assert.equal((await a("orders")).total, 1);
-  assert.equal((await conn.query("SELECT stock FROM products"))[0][0].stock, 5);
+  assert.equal((await conn.query("SELECT stock FROM products"))[0][0].stock, 2);
+  await admin(url, "DELETE", {}, 409);
   const detail = "orders/" + id;
   const status = "admin/" + detail + "/status";
   await b(detail, "GET", undefined, 404);
@@ -254,6 +231,7 @@ test("isolated checkout, ownership, order management and catalog regression", as
   assert.equal((await admin("admin/orders?search=%27%20OR%201%3D1")).total, 0);
   assert.equal((await admin("admin/orders?payment=Paid")).total, 0);
   assert.equal((await admin("admin/orders/summary?days=7"))[0].count, 1);
+  await admin(url + "/stock", "PUT", { stock: 5, expectedStock: 2 });
   const secondOrder = await a(
     "orders",
     "POST",
@@ -282,7 +260,7 @@ test("isolated checkout, ownership, order management and catalog regression", as
   assert.equal(Number((await admin(customer)).paidSpending), 0);
   await conn.query("UPDATE orders SET is_test=1");
   if (process.env.CHECKOUT_BROWSER)
-    await require("./orders.browser")({ origin, password, pid, conn });
+    await require("./orders.browser")({ origin, password, pid, conn, admin });
   await a(addr, "PUT", { ...address, line1: "Different" });
   assert.equal((await a(addr, "DELETE", {}))[0].is_default, 1);
   await conn.execute(

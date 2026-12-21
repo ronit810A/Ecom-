@@ -11,7 +11,13 @@ export async function mutate(path, method, body = {}) {
 }
 
 // Key the response by URL and request body so an old quote cannot be submitted.
-export function useRemote(path, body = null, delay = 0) {
+export function useRemote(
+  path,
+  body = null,
+  delay = 0,
+  dependency = null,
+  retainOnRefresh = false,
+) {
   const [result, setResult] = useState({});
   const [revision, setRevision] = useState(0);
   const reload = useCallback(() => setRevision((n) => n + 1), []);
@@ -21,7 +27,12 @@ export function useRemote(path, body = null, delay = 0) {
     return () => window.removeEventListener("focus", reload);
   }, [path, body, reload]);
   const payload = JSON.stringify(body);
-  const key = JSON.stringify([path, payload, revision]);
+  const key = JSON.stringify([
+    path,
+    payload,
+    retainOnRefresh ? null : revision,
+    dependency,
+  ]);
   useEffect(() => {
     if (!path) return;
     let current = true;
@@ -40,6 +51,6 @@ export function useRemote(path, body = null, delay = 0) {
       current = false;
       clearTimeout(timer);
     };
-  }, [key, path, payload, delay]);
+  }, [key, path, payload, delay, revision]);
   return { ...(key === result.key ? result : {}), reload };
 }

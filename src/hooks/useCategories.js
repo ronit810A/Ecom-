@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { request } from "./auth";
 
 export default function useCategories() {
@@ -6,24 +6,33 @@ export default function useCategories() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const fetchCategories = useCallback(async () => {
+  const revision = useRef(0);
+  const load = useCallback(async (signal) => {
+    const current = ++revision.current;
     try {
-      setLoading(true);
-      setError("");
-
       const data = await request("/categories");
-
-      setCategories(data);
+      if (!signal?.aborted && revision.current === current) setCategories(data);
     } catch (error) {
-      setError(error.message);
+      if (!signal?.aborted && revision.current === current) setError(error.message);
     } finally {
-      setLoading(false);
+      if (!signal?.aborted && revision.current === current) setLoading(false);
     }
   }, []);
 
+  const fetchCategories = useCallback(() => {
+    setLoading(true);
+    setError("");
+    return load();
+  }, [load]);
+
   useEffect(() => {
-    fetchCategories();
-  }, [fetchCategories]);
+    const controller = new AbortController();
+    const timer = setTimeout(() => load(controller.signal), 0);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [load]);
 
   return {
     categories,

@@ -1,7 +1,10 @@
 
 import { OrderList } from "../Component/Orders";
 import { useState } from "react";
-import { FiCalendar, FiChevronDown, FiPlus } from "react-icons/fi";
+import { useAnalytics } from "../hooks/useAnalytics";
+import { Filters, Reports } from "./Reports";
+import { resolveProductImage } from "../data/product";
+import { FiPlus } from "react-icons/fi";
 import { money, profile } from "./sample";
 import { Avatar, Heading, More, Panel, Thumb } from "./ui";
 import { Metrics, OrderChart, Revenue, Sales } from "./Charts";
@@ -23,23 +26,20 @@ function brandLogoUrl(logo) {
       ? `http://${window.location.hostname}:5000/api`
       : "/api");
 
-  return new URL(
-    logo,
-    new URL(api, window.location.origin)
-  ).href;
+  return new URL(logo, new URL(api, window.location.origin)).href;
 }
 
 // ========================================
 // Orders
 // ========================================
 
-function Orders({ go, full = false, search }) {
+function Orders({ go, full = false, search, provided }) {
   return (
     <Panel
       title={full ? "Order History" : "Recent Orders"}
       action={!full && <More onClick={() => go("Orders")} />}
     >
-      <OrderList admin recent={!full} search={search} />
+      <OrderList admin provided={provided} recent={!full} search={search} />
     </Panel>
   );
 }
@@ -48,144 +48,126 @@ function Orders({ go, full = false, search }) {
 // Activity
 // ========================================
 
-export function Activity() {
+export function Activity({ events }) {
+  const { data, error } = useAnalytics(events ? null : "activity");
+  const rows = events || data;
+  if (!rows) return <p role="status">{error || "Loading activity..."}</p>;
   return (
-    <div className="activity">
-      <p className="empty">
-        Activity data is not connected yet.
-      </p>
+    <div className="activity text-break">
+      {rows.length ? (
+        rows.map((row, i) => (
+          <div key={i}>
+            {row.description}
+            <small>{row.eventTime} IST</small>
+          </div>
+        ))
+      ) : (
+        <p>No recorded events.</p>
+      )}
     </div>
   );
 }
 
-// ========================================
-// Product Ranking
-// ========================================
-
-function Ranking({ items, go, low = false }) {
-  const rows = low
-    ? items
-        .filter((p) => p.stock <= 5)
-        .sort((a, b) => a.stock - b.stock)
-    : items
-        .filter((p) => Number(p.sold) > 0)
-        .sort((a, b) => Number(b.sold) - Number(a.sold));
-
+function Ranking({ rows, go, low = false }) {
   return (
     <Panel
-      title={
-        low ? "Low Stock Products" : "Top Selling Products"
-      }
-      action={
-        <More
-          onClick={() =>
-            go(low ? "Inventory" : "All Products")
-          }
-        />
-      }
+      title={low ? "Low Stock Products" : "Top Selling Products"}
+      action={<More onClick={() => go(low ? "Inventory" : "Sales Reports")} />}
     >
-      {rows.slice(0, 5).map((p) => (
-        <div className="rank" key={p.id}>
-          <Thumb item={p} />
-
+      {rows.map((p, i) => (
+        <div className="rank" key={i}>
+          <Thumb item={{ image: resolveProductImage(p.image) }} />
           <div>
             <b>{p.name}</b>
             <small>
-              {low ? p.category : `${p.sold} sold`}
+              {low
+                ? p.category
+                : p.unitsOrdered + " ordered / " + p.unitsSold + " paid units"}
             </small>
           </div>
-
           {low ? (
             <span className="warning">{p.stock} left</span>
           ) : (
-            <b>{money(p.sale || p.price)}</b>
+            <b>{money(p.sales)}</b>
           )}
         </div>
       ))}
-
-      {!rows.length && (
-        <p className="empty">No products to show.</p>
-      )}
+      {!rows.length && <p className="empty">No products to show.</p>}
     </Panel>
   );
 }
 
-// ========================================
-// Dashboard Overview
-// ========================================
-
-export function Overview({ items, go, report = false }) {
+export function Overview({ go, report = false }) {
   const { user } = useAuth();
-  const [period, setPeriod] = useState(30);
-
+  const [type, setType] = useState("sales");
+  const [filters, setFilters] = useState({
+    period: "30d",
+    bucket: "day",
+    mode: "real",
+  });
+  const params = new URLSearchParams(filters).toString();
+  const { data, error, reload } = useAnalytics("overview?" + params);
   return (
     <div className="stack">
       <Heading
         title={report ? "Sales Reports" : "Dashboard"}
         subtitle={
           report
-            ? "Sales, revenue and order trends."
-            : `Welcome back, ${user?.fullName || "Admin"}! Here’s what’s happening with your store today.`
+            ? "Order activity and recorded payments in USD."
+            : "Welcome back, " + (user?.fullName || "Admin") + "!"
         }
       >
-        <label className="date-picker">
-          <FiCalendar />
-
-          Last {period} days
-
-          <FiChevronDown />
-
-          <select
-            aria-label="Reporting period"
-            value={period}
-            onChange={(e) => setPeriod(+e.target.value)}
-          >
-            <option value="30">Last 30 days</option>
-            <option value="7">Last 7 days</option>
-          </select>
-        </label>
-
         {!report && (
-          <button
-            className="primary"
-            onClick={() => go("Add Product")}
-          >
+          <button className="primary" onClick={() => go("Add Product")}>
             <FiPlus /> Add Product
           </button>
         )}
       </Heading>
-
-      <Metrics items={items} />
-
-      <div className="split">
-        <Sales period={period} />
-        <OrderChart period={period} />
-      </div>
-
-      {!report && (
-        <div className="split">
-          <Orders go={go} />
-          <Ranking items={items} go={go} />
-        </div>
-      )}
-
-      <div className="split">
-        <Revenue />
-
-        {report ? (
-          <Ranking items={items} go={go} />
-        ) : (
-          <Ranking items={items} go={go} low />
-        )}
-      </div>
-
-      {!report && (
-        <Panel
-          title="Recent Activity"
-          className="timeline"
-        >
-          <Activity />
-        </Panel>
+      <Filters filters={filters} onChange={setFilters} />
+      {error ? (
+        <p role="alert">
+          {error} <button onClick={reload}>Retry</button>
+        </p>
+      ) : !data ? (
+        <p role="status">Loading analytics...</p>
+      ) : (
+        <>
+          <div className="text-break">
+            <strong>
+              {data.range.mode === "test"
+                ? "Test orders only. All statuses are simulated."
+                : "Real orders only."}
+            </strong>{" "}
+            {data.range.start} through {data.range.end} (IST). Catalog, accounts
+            and stock are current across modes.
+          </div>
+          <Metrics data={data} />
+          <div className="split">
+            <Sales data={data} />
+            <OrderChart data={data} />
+          </div>
+          {report ? (
+            <Reports type={type} setType={setType} filters={params} />
+          ) : (
+            <div className="split">
+              <Orders go={go} provided={data.recent} />
+              <Ranking go={go} rows={data.top} />
+            </div>
+          )}
+          <div className="split">
+            <Revenue data={data} />
+            <Ranking
+              go={go}
+              low={!report}
+              rows={report ? data.top : data.low}
+            />
+          </div>
+          {!report && (
+            <Panel title="Recent Activity" className="timeline">
+              <Activity events={data.activity} />
+            </Panel>
+          )}
+        </>
       )}
     </div>
   );
@@ -196,6 +178,7 @@ export function Overview({ items, go, report = false }) {
 // ========================================
 
 export function Collection({ page, items, search }) {
+  const { user } = useAuth();
   const [saved, setSaved] = useState(false);
 
   // Product State Update Functions
@@ -606,13 +589,6 @@ export function Collection({ page, items, search }) {
     Categories: categories,
 
     Brands: brands,
-
-
-    Coupons: [
-      ["WINTER15", "15% off"],
-      ["WELCOME10", "10% off"],
-      ["FREESHIP", "Free shipping"],
-    ],
   }[page];
 
   // ========================================
@@ -935,7 +911,7 @@ export function Collection({ page, items, search }) {
         <Panel title="Profile">
           <div className="identity">
             <Avatar id={profile.avatar} />
-            {profile.name} · Administrator
+            {user?.fullName || "Admin"} · Administrator
           </div>
 
           <label className="my-4">
@@ -1074,15 +1050,6 @@ export function Collection({ page, items, search }) {
                         : "Delete"}
                     </button>
                   </div>
-                </>
-
-              ) : page === "Coupons" ? (
-
-                /* Coupons Listing */
-
-                <>
-                  <b>{row[0]}</b>
-                  <span>{row[1]}</span>
                 </>
 
               ) : (

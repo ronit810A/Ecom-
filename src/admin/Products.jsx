@@ -51,7 +51,7 @@ export function ProductList({
   onDelete,
   inventory,
 }) {
-  const { updateProductStock } = useProductsUpdate();
+  const { updateProductStock, refreshProducts } = useProductsUpdate();
 
   const [query, setQuery] = useState(startQuery);
   const [category, setCategory] = useState("");
@@ -96,6 +96,7 @@ export function ProductList({
 
         body: JSON.stringify({
           stock: quantity,
+          expectedStock: stockProduct.stock,
         }),
       });
 
@@ -105,6 +106,7 @@ export function ProductList({
 
       setStockProduct(null);
     } catch (error) {
+      if (error.status === 409) { setStockProduct(null); refreshProducts(); }
       alert(error.message);
     } finally {
       setUpdatingStock(false);

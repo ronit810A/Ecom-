@@ -1,14 +1,13 @@
 const express = require("express");
+const payments = require("../payments");
+const coupons = require("./coupons");
 const { createHash, randomUUID } = require("node:crypto");
 const db = require("../config/db");
 const addresses = express.Router();
 const orders = express.Router();
 const adminOrders = express.Router();
 
-class RequestError extends Error {}
-function check(ok, message = "Invalid request", status = 400) {
-  if (!ok) throw Object.assign(new RequestError(message), { status });
-}
+const { check, transaction, move, releaseInventory } = require("../inventory");
 function fields(body, keys) {
   check(
     body &&
@@ -33,29 +32,6 @@ function number(value) {
   );
   return Number(value);
 }
-async function transaction(work, customerId) {
-  const conn = await db.getConnection();
-  try {
-    await conn.beginTransaction();
-    if (customerId) {
-      // Serialize mutations for this account, including repeated submissions.
-      const [[user]] = await conn.execute(
-        "SELECT id FROM users WHERE id=? AND role='customer' AND is_active=1 FOR UPDATE",
-        [customerId],
-      );
-      check(user, "Active customer account required", 403);
-    }
-    const result = await work(conn);
-    await conn.commit();
-    return result;
-  } catch (error) {
-    await conn.rollback();
-    throw error;
-  } finally {
-    conn.release();
-  }
-}
-
 function customerOnly(req, res, next) {
   if (req.user.role !== "customer")
     return res.status(403).json({ message: "Customer account required" });
@@ -185,19 +161,32 @@ function cart(items) {
 }
 const money = (cents) =>
   cents / 100n + "." + String(cents % 100n).padStart(2, "0");
-async function quote(conn, owner, body, items) {
-  check(
-    validId(body.shippingId) && validId(body.billingId),
-    "Choose shipping and billing addresses",
-  );
-  const book = await saved(conn, owner);
-  const shippingAddress = book.find((a) => a.id === body.shippingId)?.address;
-  const billingAddress = book.find((a) => a.id === body.billingId)?.address;
-  check(shippingAddress && billingAddress, "Address not found", 404);
+async function quote(conn, owner, body, items, placing = false) {
+  let shippingAddress, billingAddress;
+  if (!placing && body.country !== undefined) {
+    check(
+      body.shippingId === undefined &&
+        body.billingId === undefined &&
+        body.couponCode !== undefined,
+      "Invalid cart preview.",
+    );
+    shippingAddress = { country: string(body.country, 80) };
+  } else {
+    check(
+      validId(body.shippingId) && validId(body.billingId),
+      "Choose shipping and billing addresses",
+    );
+    const book = await saved(conn, owner);
+    shippingAddress = book.find((a) => a.id === body.shippingId)?.address;
+    billingAddress = book.find((a) => a.id === body.billingId)?.address;
+    check(shippingAddress && billingAddress, "Address not found", 404);
+  }
+  const coupon = await coupons.lookup(conn, body.couponCode, placing);
   const [products] = await conn.execute(
-    "SELECT id,name,image,price,stock FROM products WHERE id IN (" +
+    "SELECT id,name,image,price,stock FROM products FORCE INDEX (PRIMARY) WHERE id IN (" +
       items.map(() => "?").join(",") +
-      ") ORDER BY id FOR SHARE",
+      ") ORDER BY id" +
+      (placing ? " FOR UPDATE" : ""),
     items.map(([id]) => id),
   );
   let subtotal = 0n;
@@ -222,10 +211,18 @@ async function quote(conn, owner, body, items) {
       line_total: money(cents),
     };
   });
+  const discount = await coupons.discountFor(
+    conn,
+    coupon,
+    owner,
+    subtotal,
+    placing,
+  );
+  const discounted = subtotal - discount;
   const shipping =
     shippingAddress.country.toLowerCase() === "united kingdom"
       ? 0n
-      : (subtotal + 10n) / 20n;
+      : (discounted + 10n) / 20n;
   check(subtotal + shipping < 10000000000000000n, "Cart total too large");
   const result = {
     shippingAddress,
@@ -233,22 +230,30 @@ async function quote(conn, owner, body, items) {
     lines,
     subtotal: money(subtotal),
     shipping: money(shipping),
-    total: money(subtotal + shipping),
+    discount: money(discount),
+    couponCode: coupon?.code ?? null,
+    total: money(discounted + shipping),
   };
-  return { ...result, version: digest(result) };
+  const version = digest([result, coupon?.id, coupon?.revision]);
+  if (placing) result.coupon = coupon;
+  if (placing) result.products = products;
+  return { ...result, version };
 }
-const quoteFields = ["items", "shippingId", "billingId"];
+const quoteFields = ["items", "shippingId", "billingId", "couponCode"];
 orders.post("/quote", async (req, res) => {
-  fields(req.body, quoteFields);
+  fields(req.body, [...quoteFields, "country"]);
   const items = cart(req.body.items);
   const result = await transaction((conn) =>
     quote(conn, req.user.id, req.body, items),
   );
-  res.json({ ...result, enabled: enabled(req) });
+  res.json({ ...result, enabled: enabled(req), online: enabled(req) && payments.provider.configured() });
 });
 orders.post("/", async (req, res) => {
   check(enabled(req), "Order placement is disabled", 403);
-  fields(req.body, [...quoteFields, "key", "notes", "version"]);
+  fields(req.body, [...quoteFields, "key", "notes", "version", "method"]);
+  const online = req.body.method === "online";
+  check(online || req.body.method === undefined || req.body.method === "cod");
+  if (online) check(payments.provider.configured(), "Test payments disabled", 403);
   const { key, version, shippingId, billingId } = req.body;
   check(
     typeof key === "string" &&
@@ -258,7 +263,11 @@ orders.post("/", async (req, res) => {
   const notes = string(req.body.notes ?? "", 500, true);
   const owner = req.user.id;
   const items = cart(req.body.items);
-  const hash = digest([items, shippingId, billingId, notes, version]);
+  const identity = [items, shippingId, billingId, notes, version];
+  if (req.body.couponCode !== undefined)
+    identity.push(coupons.code(req.body.couponCode));
+  if (online) identity.push({method:"online"});
+  const hash = digest(identity);
   const result = await transaction(async (conn) => {
     const [[prior]] = await conn.execute(
       "SELECT id,request_hash FROM orders WHERE customer_id=? AND request_key=?",
@@ -272,14 +281,14 @@ orders.post("/", async (req, res) => {
       );
       return { id: prior.id, replayed: true };
     }
-    const q = await quote(conn, owner, req.body, items);
+    const q = await quote(conn, owner, req.body, items, true);
     check(
       version === q.version,
       "Checkout details changed. Refresh the order review.",
       409,
     );
     const [order] = await conn.execute(
-      "INSERT INTO orders (order_number,customer_id,request_key,request_hash,subtotal,shipping,total,shipping_address,billing_address,notes,is_test) VALUES (?,?,?,?,?,?,?,?,?,?,1)",
+      "INSERT INTO orders (order_number,customer_id,request_key,request_hash,subtotal,shipping,discount,total,shipping_address,billing_address,notes,is_test) VALUES (?,?,?,?,?,?,?,?,?,?,?,1)",
       [
         "EC-" + randomUUID().replaceAll("-", "").slice(0, 16).toUpperCase(),
         owner,
@@ -287,6 +296,7 @@ orders.post("/", async (req, res) => {
         hash,
         q.subtotal,
         q.shipping,
+        q.discount,
         q.total,
         JSON.stringify(q.shippingAddress),
         JSON.stringify(q.billingAddress),
@@ -294,6 +304,15 @@ orders.post("/", async (req, res) => {
       ],
     );
     for (const line of q.lines) {
+      const product = q.products.find((row) => row.id === line.id);
+      await move(
+        conn,
+        owner,
+        product,
+        product.stock - line.quantity,
+        "deduct",
+        order.insertId,
+      );
       await conn.execute(
         "INSERT INTO order_items (order_id,product_id,name,image,unit_price,quantity,line_total) VALUES (?,?,?,?,?,?,?)",
         [
@@ -306,6 +325,11 @@ orders.post("/", async (req, res) => {
           line.line_total,
         ],
       );
+    }
+    await coupons.redeem(conn, q.coupon, owner, order.insertId, q.discount);
+    if (online) {
+      await conn.execute("UPDATE orders SET payment_method=? WHERE id=?", [payments.method,order.insertId]);
+      await payments.insert(conn,order.insertId,owner,q.total,key);
     }
     return { id: order.insertId };
   }, owner);
@@ -320,8 +344,9 @@ const transitions = {
   Cancelled: [],
 };
 const columns =
-  "o.id,o.order_number,o.created_at,o.updated_at,o.total,o.payment_method,o.payment_status,o.status,o.is_test,u.full_name";
-const from = " FROM orders o JOIN users u ON u.id=o.customer_id";
+  "o.id,o.order_number,o.created_at,o.updated_at,o.subtotal,o.shipping,o.discount,r.code AS couponCode,o.total,o.payment_method,o.payment_status,o.status,o.is_test,u.full_name";
+const from =
+  " FROM orders o JOIN users u ON u.id=o.customer_id LEFT JOIN coupon_redemptions r ON r.order_id=o.id";
 function list(admin) {
   return async (req, res) => {
     const query = req.query;
@@ -381,7 +406,7 @@ function detail(admin) {
     const [[order]] = await db.execute(
       "SELECT " +
         columns +
-        ",o.subtotal,o.shipping,o.tax,o.discount,o.shipping_address,o.billing_address,o.notes,u.email,u.phone,u.id AS customer_id" +
+        ",o.tax,o.shipping_address,o.billing_address,o.notes,u.email,u.phone,u.id AS customer_id" +
         from +
         " WHERE o.id=?" +
         (admin ? "" : " AND o.customer_id=?"),
@@ -401,11 +426,7 @@ adminOrders.get("/", list(true));
 adminOrders.get("/summary", async (req, res) => {
   const days = number(req.query.days ?? "30");
   check([7, 30].includes(days));
-  const [rows] = await db.execute(
-    "SELECT status,COUNT(*) AS count FROM orders WHERE created_at >= NOW() - INTERVAL ? DAY GROUP BY status",
-    [days],
-  );
-  res.json(rows);
+  res.json(await require("../analytics").orderGroups(db,null,days));
 });
 adminOrders.get("/:id", detail(true));
 adminOrders.patch("/:id/status", async (req, res) => {
@@ -418,7 +439,7 @@ adminOrders.patch("/:id/status", async (req, res) => {
   );
   await transaction(async (conn) => {
     const [[order]] = await conn.execute(
-      "SELECT status,is_test FROM orders WHERE id=? FOR UPDATE",
+      "SELECT status,is_test,payment_method,payment_status FROM orders WHERE id=? FOR UPDATE",
       [id],
     );
     check(order, "Order not found", 404);
@@ -427,18 +448,18 @@ adminOrders.patch("/:id/status", async (req, res) => {
       "Invalid order status transition",
       409,
     );
-    // Test statuses only simulate progress. No fulfillment, payment or stock operations.
+    // Status changes never initiate payment or fulfillment.
     check(order.is_test, "Live fulfillment is disabled", 403);
+    if (order.payment_method === payments.method)
+      check(enabled(req), "Local test orders only", 403);
+    await payments.guardOrder(conn, id, order, status);
+    if (status === "Cancelled") await coupons.restore(conn, id);
+    if (status === "Cancelled" || status === "Shipped") {
+      await releaseInventory(conn, id, req.user.id, status === "Cancelled");
+    }
     await conn.execute("UPDATE orders SET status=? WHERE id=?", [status, id]);
   });
   res.json({ status });
 });
 
-for (const router of [addresses, orders, adminOrders]) {
-  router.use((error, req, res, next) => {
-    if (error instanceof RequestError)
-      return res.status(error.status).json({ message: error.message });
-    next(error);
-  });
-}
-module.exports = { addresses, orders, adminOrders, customerOnly, saved };
+module.exports = { fields, number, enabled, addresses, orders, adminOrders, customerOnly, saved };

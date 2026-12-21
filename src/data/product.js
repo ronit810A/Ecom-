@@ -21,7 +21,8 @@ export function formatProductPrice(price) {
 
 export function stockLabel(stock) {
   if (stock == null) return "Stock unavailable";
-  return stock > 0 ? "In stock (" + stock + ")" : "Out of stock";
+  if (stock === 0) return "Out of stock";
+  return (stock <= 5 ? "Low stock (" : "In stock (") + stock + ")";
 }
 
 export function canBuy(product, quantity = 1) {
@@ -30,8 +31,18 @@ export function canBuy(product, quantity = 1) {
     product.price >= 0 &&
     Number.isSafeInteger(quantity) &&
     quantity > 0 &&
-    quantity <= product.stock
+    Number.isSafeInteger(product.stock) &&
+    quantity <= 9999 && quantity <= product.stock
   );
+}
+
+export function addCartUnits(current, product, quantity) {
+  if (!product || !Number.isSafeInteger(quantity) || quantity < 1 || quantity > 99)
+    return current;
+  const count = current.filter(id => id === product.id).length;
+  return canBuy(product, count + quantity)
+    ? [...current, ...Array(quantity).fill(product.id)]
+    : current;
 }
 
 export function cartSummary(products, cart) {

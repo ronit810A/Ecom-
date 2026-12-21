@@ -29,6 +29,8 @@ app.use(
   }),
 );
 app.use(require("cookie-parser")());
+const payments = require("./routes/payments");
+app.post("/api/payments/webhook", ...payments.webhook);
 app.use(express.json({ limit: "16kb" }));
 
 // Serve Uploaded Product Images
@@ -63,9 +65,14 @@ app.use(["/api/auth", "/api/admin", "/api/addresses", "/api/orders"], (req, res,
 app.use("/api/auth", require("./routes/auth"));
 const { addresses, orders, adminOrders, customerOnly } = require("./routes/checkout");
 app.use("/api/addresses", requireAuth, customerOnly, addresses);
+app.use("/api/payments", requireAuth, customerOnly, payments.customer);
+app.get("/api/orders/:id/payments", requireAuth, customerOnly, ...payments.history);
 app.use("/api/orders", requireAuth, customerOnly, orders);
 app.use("/api/admin", requireAuth, requireAdmin);
+app.use("/api/admin", require("./routes/analytics"));
+app.use("/api/admin/payments", payments.admin);
 app.use("/api/admin/orders", adminOrders);
+app.use("/api/admin/coupons", require("./routes/coupons").router);
 app.get("/api/admin/me", (req, res) => res.json({ user: req.user }));
 
 app.use("/api/admin/products", adminProductRoutes);
@@ -98,6 +105,10 @@ app.use((req, res) => res.status(404).json({ message: "Route not found" }));
 
 app.use((err, req, res, next) => {
   if (res.headersSent) return next(err);
+  if (err instanceof require("./inventory").RequestError)
+    return res.status(err.status).json({ message: err.message });
+  if (["ER_LOCK_DEADLOCK", "ER_LOCK_WAIT_TIMEOUT"].includes(err.code))
+    return res.status(409).json({ message: "Inventory is busy. Please retry." });
   if (err.status === 413)
     return res.status(413).json({ message: "Request too large" });
   if (err.type === "entity.parse.failed") {
@@ -121,6 +132,9 @@ app.use((err, req, res, next) => {
 });
 
 if (require.main === module) {
+  const expire = () => require("./payments").sweep().catch(error => console.error("Test payment cleanup failed", error.code));
+  expire();
+  setInterval(expire, 60000).unref();
   app.listen(process.env.PORT || 5000);
   setInterval(() => {
     db.execute(

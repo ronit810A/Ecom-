@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { canBuy, cartSummary, formatProductPrice, normalizeProduct, stockLabel } from "../src/data/product.js";
+import { addCartUnits, canBuy, cartSummary, formatProductPrice, normalizeProduct, stockLabel } from "../src/data/product.js";
 
 // In-memory fixtures only. These checks do not connect to MySQL.
 const item = normalizeProduct({ id: "901", price: "12.50", stock: "2" });
@@ -44,4 +44,18 @@ test("discount follows refreshed prices and ignores stale labels", () => {
   for (const old_price of [null, undefined, "", "invalid", -1, 0]) {
     assert.equal(normalizeProduct({ ...product, old_price, price: 100 }).discount, 0);
   }
+});
+
+test("cart additions reject invalid increments and cumulative overstock", () => {
+  const cart = addCartUnits([], item, 1);
+  for (const n of [0,-1,0.5,"1",NaN,Infinity,2,100]) {
+    assert.equal(addCartUnits(cart,item,n),cart);
+  }
+  const full = addCartUnits(cart,item,1);
+  assert.equal(full.length,2);
+  assert.equal(addCartUnits(full,item,1),full);
+  assert.equal(cartSummary([{...item,stock:1}],full).blocked,true);
+  assert.equal(addCartUnits(cart,{...item,stock:0},1),cart);
+  assert.equal(stockLabel(2),"Low stock (2)");
+  assert.equal(stockLabel(6),"In stock (6)");
 });

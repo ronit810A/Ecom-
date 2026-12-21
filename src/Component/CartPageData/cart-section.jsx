@@ -3,15 +3,18 @@ import { Link } from "react-router-dom";
 import { FiArrowLeft, FiChevronRight, FiRefreshCw, FiShoppingCart, FiTrash2 } from "react-icons/fi";
 import { FaStar } from "react-icons/fa";
 import { formatProductPrice, stockLabel, canBuy, cartSummary } from "../../data/product";
+import CouponForm from "../CouponForm";
+import { useCoupon } from "../../hooks/useCoupon";
 import useProducts from "../../hooks/useProducts";
 
-function CartSection({ cart, addToCart, decreaseQuantity, removeFromCart }) {
+function CartSection({ customer, cart, addToCart, decreaseQuantity, removeFromCart }) {
   const products = useProducts();
   const [selected, setSelected] = useState([]);
   const [country, setCountry] = useState("United Kingdom");
   const [message, setMessage] = useState("");
-  const [couponMessage, setCouponMessage] = useState("");
   const { items, blocked, subtotal: subtotalCents } = cartSummary(products, cart);
+  const coupon = useCoupon(customer,items,{country},blocked);
+  const quote = coupon.data;
   const shippingCents = country === "United Kingdom" ? 0 : Math.round(subtotalCents * 0.05);
   const allSelected = items.length > 0 && items.every(({ id }) => selected.includes(id));
 
@@ -104,7 +107,7 @@ function CartSection({ cart, addToCart, decreaseQuantity, removeFromCart }) {
                           <div className="wishlist-quantity">
                             <button type="button" aria-label={`Decrease quantity of ${name}`} disabled={quantity === 1} onClick={() => decreaseQuantity(id)}>−</button>
                             <output aria-label={`Quantity of ${name}`}>{quantity}</output>
-                            <button type="button" aria-label={`Increase quantity of ${name}`} disabled={!canBuy({ price, stock }) || !remaining} onClick={() => addToCart(id)}>+</button>
+                            <button type="button" aria-label={`Increase quantity of ${name}`} disabled={!canBuy({ price, stock }, quantity + 1) || !remaining} onClick={() => addToCart(id)}>+</button>
                           </div>
                         </td>
                         <td className="wishlist-price">{cents == null ? "Unavailable" : formatProductPrice(cents / 100)}</td>
@@ -152,29 +155,24 @@ function CartSection({ cart, addToCart, decreaseQuantity, removeFromCart }) {
                 <button className="wishlist-cart-button" type="submit">Calculate shipping</button>
               </form>
 
-              <form className="cart-form" onSubmit={(event) => {
-                event.preventDefault();
-                setCouponMessage("There are no active coupon codes.");
-              }}>
-                <h2>Apply Coupon</h2>
-                <label htmlFor="cart-coupon">Using a promo code?</label>
-                <div className="cart-coupon-fields">
-                  <input id="cart-coupon" placeholder="Enter your coupon" required onChange={() => setCouponMessage("")} />
-                  <button className="wishlist-cart-button" type="submit">Apply</button>
-                </div>
-                <p role="status">{couponMessage}</p>
-              </form>
+              <CouponForm coupon={coupon} />
             </div>
           </div>
 
           <aside className="cart-summary" aria-label="Order summary">
             {blocked ? <p role="alert">Remove unavailable items or reduce quantities to continue.</p> : <>
-            <dl>
+            {quote ? <dl>
+              <div><dt>Subtotal</dt><dd>${quote.subtotal}</dd></div>
+              <div><dt className="text-break">Coupon {quote.couponCode}</dt><dd>-${quote.discount}</dd></div>
+              <div><dt>Shipping</dt><dd>${quote.shipping}</dd></div>
+              <div><dt>Estimate for</dt><dd className="cart-summary-country">{country}</dd></div>
+              <div><dt>Total</dt><dd>${quote.total}</dd></div>
+            </dl> : <dl>
               <div><dt>Subtotal</dt><dd>{formatProductPrice(subtotalCents / 100)}</dd></div>
               <div><dt>Shipping</dt><dd>{shippingCents ? formatProductPrice(shippingCents / 100) : "Free"}</dd></div>
               <div><dt>Estimate for</dt><dd className="cart-summary-country">{country}</dd></div>
               <div><dt>Total</dt><dd>{formatProductPrice((subtotalCents + shippingCents) / 100)}</dd></div>
-            </dl>
+            </dl>}
             <Link className="wishlist-cart-button" to="/checkout" state={{ country }}>
               Proceed to Checkout
             </Link>

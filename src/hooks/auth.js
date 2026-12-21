@@ -6,7 +6,7 @@ export const useAuth = () => useContext(AuthContext);
 const host =
   globalThis.location?.hostname === "127.0.0.1" ? "127.0.0.1" : "localhost";
 
-const base = (
+export const base = (
   import.meta.env.VITE_API_URL ||
   (import.meta.env.DEV ? "http://" + host + ":5000/api" : "/api")
 ).replace(/\/$/, "");

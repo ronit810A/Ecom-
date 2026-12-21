@@ -1,6 +1,8 @@
+import TestPayment from "./TestPayment";
 import { useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { mutate, useRemote } from "../hooks/useOrders";
+import { useProductsUpdate } from "../hooks/useProducts";
 import { useAuth } from "../hooks/auth";
 import { Address } from "./AddressBook";
 import { resolveProductImage } from "../data/product";
@@ -25,16 +27,26 @@ function Progress({ result }) {
   );
 }
 
-function Details({ id, admin, back }) {
+export function Details({ id, admin, back }) {
   const path = (admin ? "/admin" : "") + "/orders/" + id;
   const result = useRemote(path);
   const order = result.data;
+  const { notifyInventoryChange } = useProductsUpdate();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   async function change(status) {
     if (
       !window.confirm(
-        "Simulate " + status + " for test order " + order.order_number + "?",
+        "Simulate " +
+          status +
+          " for test order " +
+          order.order_number +
+          "?" +
+          (status === "Cancelled"
+            ? " Any deducted stock will be returned to inventory."
+            : status === "Shipped"
+              ? " This ends the cancellation window."
+              : ""),
       )
     )
       return;
@@ -42,6 +54,7 @@ function Details({ id, admin, back }) {
     setMessage("");
     try {
       await mutate(path + "/status", "PATCH", { status });
+      if (status === "Cancelled") notifyInventoryChange();
       result.reload();
       window.dispatchEvent(new Event("orders-updated"));
     } catch (err) {
@@ -76,6 +89,9 @@ function Details({ id, admin, back }) {
             {order.status} &middot; {order.payment_method} &middot;{" "}
             {order.payment_status}
           </p>
+          {!!order.is_test && order.payment_method === "Online Test" && (
+            <TestPayment order={order} admin={admin} refresh={result.reload} />
+          )}
           {admin && (
             <p>
               Customer #{order.customer_id} &middot; {order.full_name} &middot;{" "}
@@ -112,7 +128,9 @@ function Details({ id, admin, back }) {
           ))}
           <p className="mt-3">
             Subtotal ${order.subtotal} &middot; Shipping ${order.shipping}{" "}
-            &middot; Tax ${order.tax} &middot; Discount ${order.discount}
+            &middot; Tax ${order.tax} &middot;{" "}
+            {order.couponCode ? "Coupon " + order.couponCode : "Discount"} $
+            {order.discount}
           </p>
           <p>
             <strong>Total ${order.total}</strong>
@@ -164,6 +182,7 @@ export function OrderPage() {
 export function OrderList({
   admin = false,
   recent = false,
+  provided,
   customer,
   search = "",
 }) {
@@ -182,11 +201,11 @@ export function OrderList({
     if (query[key]) params.set(key, query[key]);
   if (customer) params.set("customer", customer);
   const result = useRemote(
-    id ? null : (admin ? "/admin" : "") + "/orders?" + params,
+    id || provided ? null : (admin ? "/admin" : "") + "/orders?" + params,
     null,
     query.search ? 220 : 0,
   );
-  const { data } = result;
+  const data = provided ? { orders: provided } : result.data;
   const update = (key) => (e) =>
     setQuery({ ...query, [key]: e.target.value, page: 1 });
   if (id) return <Details id={id} admin back={() => setId(null)} />;
@@ -254,8 +273,20 @@ export function OrderList({
                       {row.is_test ? "Test " : ""}#{row.order_number}
                     </td>
                     {admin && <td>{row.full_name}</td>}
-                    <td>{date(row.created_at)}</td>
-                    <td>${row.total}</td>
+                    <td>
+                      {provided
+                        ? row.created_at + " IST"
+                        : date(row.created_at)}
+                    </td>
+                    <td>
+                      ${row.total}
+                      {row.couponCode && (
+                        <small className="d-block">
+                          Subtotal ${row.subtotal} &middot; {row.couponCode} -$
+                          {row.discount} &middot; Shipping ${row.shipping}
+                        </small>
+                      )}
+                    </td>
                     <td>
                       {row.payment_method} &middot; {row.payment_status}
                     </td>

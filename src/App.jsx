@@ -36,7 +36,7 @@ import useProducts, {
   ProductsContext,
   useProductsStatus,
 } from "./hooks/useProducts";
-import { canBuy } from "./data/product";
+import { addCartUnits } from "./data/product";
 
 import AdminPreview from "./admin/AdminPreview";
 import AdminProtectedRoute from "./admin/AdminProtectedRoute";
@@ -167,6 +167,21 @@ function useSavedProducts(key, read) {
     }
   }, [value, key]);
 
+  useEffect(() => {
+    if (key !== "ecom-cart") return;
+    function sync(event) {
+      if (event.key !== key) return;
+      try {
+        const latest = localStorage.getItem(key);
+        if (latest === event.newValue) setValue(read(JSON.parse(latest)));
+      } catch {
+        // Keep the current cart when browser storage is unavailable.
+      }
+    }
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
+  }, [key, read]);
+
   return [value, setValue];
 }
 
@@ -241,7 +256,7 @@ function Storefront() {
   for (const id of cart) quantities.set(id, (quantities.get(id) ?? 0) + 1);
   const catalog = products.map((product) => ({
     ...product,
-    remaining: Math.max(0, product.stock - (quantities.get(product.id) ?? 0)),
+    remaining: Math.max(0, Math.min(9999, product.stock) - (quantities.get(product.id) ?? 0)),
   }));
   const favorites = Object.keys(wishlist).map(Number);
 
@@ -271,13 +286,7 @@ function Storefront() {
 
   function addToCart(id, quantity = 1) {
     const product = products.find((item) => item.id === id);
-    if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > 99)
-      return;
-    setCart((current) =>
-      canBuy(product, current.filter((item) => item === id).length + quantity)
-        ? [...current, ...Array(quantity).fill(id)]
-        : current,
-    );
+    setCart(current => addCartUnits(current, product, quantity));
   }
 
   function removeFromCart(id) {

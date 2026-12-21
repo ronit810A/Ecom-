@@ -18,7 +18,7 @@ const languages = [
 function HeaderTop() {
   const [openMenu, setOpenMenu] = useState(null);
   const [language, setLanguage] = useState(languages[0]);
-  const [currency, setCurrency] = useState("USD");
+  const currency = "USD";
   const regionalSettingsRef = useRef(null);
 
   useEffect(() => {
@@ -132,9 +132,9 @@ function HeaderTop() {
                   type="button"
                   role="menuitemradio"
                   aria-checked={currency === option}
+                  disabled={option !== currency}
                   key={option}
                   onClick={() => {
-                    setCurrency(option);
                     setOpenMenu(null);
                   }}
                 >
