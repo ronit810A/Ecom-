@@ -75,7 +75,7 @@ export function ProductsProvider({ children }) {
         const res = await fetch(
           import.meta.env.VITE_PRODUCTS_API_URL ||
             (import.meta.env.DEV
-              ? "http://localhost:5000/api/products"
+              ? "https://ecom-psi-lovat.vercel.app/api/products"
               : "/api/products"),
           {
             cache: "no-store",

@@ -20,7 +20,7 @@ Run these in separate terminals from the root.
     npm --prefix backend run dev
     npm run dev
 
-Open [the storefront](http://localhost:5173). The API binds to IPv4 loopback. Visit [liveness](http://localhost:5000/health/live) and [database readiness](http://localhost:5000/health/ready) for status. Node watch restarts the development backend on code changes.
+Open [the storefront](https://ecom-psi-lovat.vercel.app). The API binds to IPv4 loopback. Visit [liveness](http://localhost:5000/health/live) and [database readiness](http://localhost:5000/health/ready) for status. Node watch restarts the development backend on code changes.
 
 For a new installation with no administrator, run `npm run create-admin` once from an interactive terminal. Enter the requested identity and hidden password at the prompts. Never pass passwords on a command line. Sign in at /admin/login to use /admin/dashboard. Customer registration never grants administrator access.
 
