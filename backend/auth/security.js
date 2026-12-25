@@ -30,7 +30,7 @@ const csrfName = prefix + "ecom_csrf";
 const cookie = {
   httpOnly: true,
   secure: production,
-  sameSite: "lax",
+  sameSite: production ? "none" : "lax",
   path: "/",
 };
 const random = () => crypto.randomBytes(32).toString("hex");
