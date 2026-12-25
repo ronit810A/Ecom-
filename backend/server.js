@@ -92,14 +92,35 @@ app.get("/", (req, res) => {
   res.send("Backend is running");
 });
 
-// Database Test
-app.get("/test-db", async (req, res) => {
-  const [rows] = await db.query("SELECT DATABASE() AS db");
-  res.json({
-    message: "Database connected successfully",
-    database: rows[0].db,
-  });
+// Application Health Check
+app.get("/health/live", (req, res) => {
+  res.set("Cache-Control", "no-store");
+  res.json({ live: true });
 });
+
+// Database Readiness Check
+app.get("/health/ready", async (req, res) => {
+  res.set("Cache-Control", "no-store");
+
+  try {
+    await db.query("SELECT 1");
+    res.json({ ready: true });
+  } catch {
+    res.status(503).json({ ready: false });
+  }
+});
+
+// Database Test - Development Only
+if (process.env.NODE_ENV === "development") {
+  app.get("/test-db", async (req, res) => {
+    const [rows] = await db.query("SELECT DATABASE() AS db");
+
+    res.json({
+      message: "Database connected successfully",
+      database: rows[0].db,
+    });
+  });
+}
 
 app.use((req, res) => res.status(404).json({ message: "Route not found" }));
 

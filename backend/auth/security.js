@@ -35,7 +35,15 @@ const cookie = {
 };
 const random = () => crypto.randomBytes(32).toString("hex");
 const digest = (token) => crypto.createHash("sha256").update(token).digest();
-const csrfKey = crypto.randomBytes(32);
+const csrfSecret = process.env.CSRF_SECRET;
+
+if (production && !/^[a-f0-9]{64}$/i.test(csrfSecret || "")) {
+  throw new Error("Configure a secure CSRF_SECRET.");
+}
+
+const csrfKey = csrfSecret
+  ? Buffer.from(csrfSecret, "hex")
+  : crypto.randomBytes(32);
 
 function sessionHash(req) {
   const value = req.cookies[sessionName];
