@@ -8,6 +8,7 @@ const {
   reports,
   report,
   maxExport,
+  snapshotSql,
 } = require("../analytics");
 
 function csvCell(value) {
@@ -70,9 +71,12 @@ async function run(req, res) {
   const conn = await db.getConnection();
   let data, zone;
   try {
-    [[{ zone }]] = await conn.query("SELECT @@session.time_zone AS zone");
+    const [[session]] = await conn.query(
+      "SELECT @@session.time_zone AS sessionZone, VERSION() AS serverVersion",
+    );
+    zone = session.sessionZone;
     await conn.query("SET SESSION time_zone = '+05:30'");
-    await conn.query("START TRANSACTION WITH CONSISTENT SNAPSHOT, READ ONLY");
+    await conn.query(snapshotSql(session.serverVersion));
     data =
       type === "overview"
         ? await overview(conn, r)

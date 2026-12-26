@@ -116,8 +116,8 @@ async function totals(conn, r) {
 async function series(conn, r) {
   const width = { day: 10, month: 7, year: 4 }[r.bucket];
   const [rows] = await conn.execute(
-    `SELECT LEFT(DATE_FORMAT(o.created_at,'%Y-%m-%d'),${width}) period,${measures}
- FROM orders o WHERE ${selected} GROUP BY period ORDER BY period`,
+    `SELECT LEFT(DATE_FORMAT(o.created_at,'%Y-%m-%d'),${width}) AS \`period\`,${measures}
+ FROM orders o WHERE ${selected} GROUP BY \`period\` ORDER BY \`period\``,
     args(r),
   );
   const byPeriod = new Map(rows.map((row) => [row.period, row])),
@@ -545,7 +545,14 @@ async function report(conn, type, q, r, exporting) {
     summary: exporting ? {} : await summary(conn, type, r),
   };
 }
+function snapshotSql(version) {
+  // TiDB parses only one transaction characteristic at a time.
+  return /tidb/i.test(version)
+    ? "START TRANSACTION WITH CONSISTENT SNAPSHOT"
+    : "START TRANSACTION WITH CONSISTENT SNAPSHOT, READ ONLY";
+}
 module.exports = {
+  snapshotSql,
   range,
   overview,
   activity,

@@ -4,7 +4,11 @@ const { randomUUID } = require("node:crypto");
 const fixture = require("./inventoryFixture");
 const client = require("./apiClient");
 const db = require("../config/db");
-const { range } = require("../analytics");
+const { range, snapshotSql } = require("../analytics");
+test("analytics snapshot syntax matches the database engine", () => {
+  assert.equal(snapshotSql("8.0.11-TiDB-v8.5.0"), "START TRANSACTION WITH CONSISTENT SNAPSHOT");
+  assert.equal(snapshotSql("8.4.0"), "START TRANSACTION WITH CONSISTENT SNAPSHOT, READ ONLY");
+});
 test("IST ranges and calendar boundaries", () => {
   const now = Date.parse("2026-01-31T18:30:00Z");
   for (const [period, start] of Object.entries({
@@ -70,6 +74,10 @@ test("isolated InnoDB reporting, snapshots, exports and permissions", async (t) 
   assert.equal(empty.growth.paidRevenue, null);
   assert.equal(empty.series.length, 3);
   assert.deepEqual(empty.recent, []);
+  assert.deepEqual(empty.activity, []);
+  assert.deepEqual(empty.series.map((row) => row.period), [
+    "2026-01-31", "2026-02-01", "2026-02-02",
+  ]);
   for (const name of names)
     assert.ok(Array.isArray((await get(name)).rows), name);
   const first = await add('=SUM(1,2) "bag"'),
