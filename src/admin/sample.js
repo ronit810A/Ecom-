@@ -14,4 +14,4 @@ export const money = (value) => {
     currency: "USD",
   }).format(value);
 };
-export const profile = { avatar: 1 };
+export const profile = { avatar: 9 };
