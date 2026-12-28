@@ -1,3 +1,5 @@
+import { demoHistory, demoMode } from "../data/demoCheckout";
+import OrderSummary from "./OrderSummary";
 import TestPayment from "./TestPayment";
 import { useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
@@ -157,16 +159,47 @@ export function Details({ id, admin, back }) {
   );
 }
 
+export function DemoHistory({ customer }) {
+  const orders = demoHistory(customer);
+  return (
+    <>
+      <p>Simulations only. This tab keeps your latest 20 demo orders.</p>
+      {!orders.length && <p>No demo orders yet.</p>}
+      {orders.map((order) => (
+        <div key={order.id} className="border-bottom py-2 text-break">
+          <Link to={"/orders/" + order.id}>Simulated order #{order.id}</Link>
+          <p>{date(order.created)} &middot; ${order.total}</p>
+        </div>
+      ))}
+    </>
+  );
+}
+
+function DemoDetails({ customer, id, confirmation }) {
+  const order = demoHistory(customer).find((entry) => entry.id === id);
+  if (!order) return <p>Demo order unavailable in this tab.</p>;
+  return (
+    <>
+      {confirmation && <p role="status">Demo checkout complete.</p>}
+      <h2 className="text-break">Simulated order #{order.id}</h2>
+      <p>{date(order.created)} &middot; No payment or delivery.</p>
+      <OrderSummary data={order} />
+    </>
+  );
+}
+
 export function OrderPage() {
   const { id } = useParams();
   const { state } = useLocation();
   const { user, loading, error } = useAuth();
   return (
     <main className="container navigation-page">
-      <h1>{state?.confirmation ? "Test order recorded" : "Order details"}</h1>
+      <h1>{demoMode ? "Demo order" : state?.confirmation ? "Test order recorded" : "Order details"}</h1>
       <section className="navigation-panel checkout-review">
         {loading || error ? (
           <p>{error || "Checking session..."}</p>
+        ) : demoMode && user?.role === "customer" ? (
+          <DemoDetails customer={user.id} id={id} confirmation={state?.confirmation} />
         ) : user?.role === "customer" && /^[1-9]\d*$/.test(id) ? (
           <Details key={user.id} id={id} />
         ) : (

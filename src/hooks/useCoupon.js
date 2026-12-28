@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { useRemote } from "./useOrders";
+import { demoMode, demoQuote } from "../data/demoCheckout";
 
 // The cart and checkout both remount their forms when the customer changes.
 export function useCoupon(customer, items, params, blocked = false) {
-  const storage = "coupon-" + customer;
+  const storage = (demoMode ? "demo-coupon-" : "coupon-") + customer;
   const [code, setCode] = useState(() => {
     try {
       return customer ? sessionStorage.getItem(storage) || "" : "";
@@ -29,10 +30,12 @@ export function useCoupon(customer, items, params, blocked = false) {
     customer && !blocked && items.length && (code || params.shippingId);
   const productState = items.map(({ price, stock }) => [price, stock]);
   const result = useRemote(
-    needsQuote ? "/orders/quote" : null,
+    !demoMode && needsQuote ? "/orders/quote" : null,
     body,
     0,
     productState,
   );
-  return { ...result, code, update, body, customer, blocked };
+  const quote = demoMode && customer && !blocked && items.length
+    ? demoQuote(items, code) : result;
+  return { reload: result.reload, ...quote, code, update, body, customer, blocked };
 }

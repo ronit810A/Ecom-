@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import ProductLink from "../Component/ProductPageData/product-link";
+import OrderSummary from "../Component/OrderSummary";
+import { demoMode, saveDemo } from "../data/demoCheckout";
 import AddressBook from "../Component/AddressBook";
 import useProducts, { useProductsUpdate } from "../hooks/useProducts";
 import { useAuth } from "../hooks/auth";
@@ -36,6 +37,22 @@ function Review({ ids, items, clearCart, customer }) {
       </>
     );
 
+  function simulate() {
+    if (lock.current) return;
+    lock.current = true;
+    let id;
+    try {
+      id = saveDemo(customer, data);
+    } catch {
+      lock.current = false;
+      setMessage("Unable to save the simulation. Enable browser storage and try again.");
+      return;
+    }
+    coupon.update("");
+    clearCart();
+    navigate("/orders/" + id, { replace: true, state: { confirmation: true } });
+  }
+
   async function place() {
     if (lock.current) return;
     lock.current = true;
@@ -69,30 +86,31 @@ function Review({ ids, items, clearCart, customer }) {
     }
   }
 
-  return (
+  const review = (
     <>
       {form}
       <h2>Order review</h2>
-      <ul>
-        {data.lines.map((line) => (
-          <li key={line.id}>
-            <ProductLink id={line.id}>
-              {line.name} &times; {line.quantity}
-            </ProductLink>
-            <strong>${line.line_total}</strong>
-          </li>
-        ))}
-      </ul>
-      <p>
-        Subtotal ${data.subtotal}{" "}
-        {data.couponCode && (
-          <span className="text-break">
-            &middot; Coupon {data.couponCode} -${data.discount}
-          </span>
-        )}{" "}
-        &middot; Shipping ${data.shipping}
-      </p>
-      <strong>Total ${data.total}</strong>
+      <OrderSummary data={data} />
+    </>
+  );
+  if (demoMode) {
+    return (
+      <>
+        {review}
+        <p>
+          Simulation only. No payment, delivery or inventory changes.
+          Your demo history stays in this tab.
+        </p>
+        {message && <p role="alert">{message}</p>}
+        <button className="wishlist-cart-button" onClick={simulate}>
+          Place order
+        </button>
+      </>
+    );
+  }
+  return (
+    <>
+      {review}
       <label>
         Order notes (optional)
         <textarea
@@ -146,7 +164,7 @@ function Review({ ids, items, clearCart, customer }) {
         }
         onClick={place}
       >
-        {busy ? "Submitting..." : "Place test order"}
+        {busy ? "Submitting..." : "Place order"}
       </button>
     </>
   );
@@ -160,7 +178,7 @@ export default function Checkout({ cart, clearCart }) {
   const { items, blocked } = cartSummary(products, cart);
   return (
     <main className="container navigation-page">
-      <h1>Checkout</h1>
+      <h1>{demoMode ? "Demo checkout" : "Checkout"}</h1>
       <section className="navigation-panel checkout-review">
         {loading || error ? (
           <p role="status">{error || "Checking session..."}</p>
@@ -177,6 +195,8 @@ export default function Checkout({ cart, clearCart }) {
           <p>
             Your cart is empty. <Link to="/shop">Go to shop</Link>
           </p>
+        ) : demoMode ? (
+          <Review key={user.id} customer={user.id} clearCart={clearCart} items={items} ids={{}} />
         ) : (
           <AddressBook
             key={user.id}
