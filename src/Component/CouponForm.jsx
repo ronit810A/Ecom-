@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import { demoMode } from "../data/demoCheckout";
 
 export default function CouponForm({ coupon, busy = false }) {
   const { code, customer, blocked, error, data, update, reload } = coupon;
@@ -18,7 +17,6 @@ export default function CouponForm({ coupon, busy = false }) {
       }}
     >
       <h2>Apply Coupon</h2>
-      {demoMode && <p>Simulation only. Use DEMO10 for 10% off.</p>}
       {!customer ? (
         <Link to="/login">Sign in as a customer to use a coupon</Link>
       ) : (

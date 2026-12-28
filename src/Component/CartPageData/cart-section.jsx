@@ -6,7 +6,6 @@ import { formatProductPrice, stockLabel, canBuy, cartSummary } from "../../data/
 import CouponForm from "../CouponForm";
 import { useCoupon } from "../../hooks/useCoupon";
 import useProducts from "../../hooks/useProducts";
-import { demoMode } from "../../data/demoCheckout";
 
 function CartSection({ customer, cart, addToCart, decreaseQuantity, removeFromCart }) {
   const products = useProducts();
@@ -138,12 +137,7 @@ function CartSection({ customer, cart, addToCart, decreaseQuantity, removeFromCa
             </div>
 
             <div className="cart-forms">
-              {demoMode ? (
-                <div className="cart-form cart-shipping">
-                  <h2>Demo checkout</h2>
-                  <p>Simulation only. No payment or delivery. Shipping is free in this demo.</p>
-                </div>
-              ) : <form className="cart-form cart-shipping" onSubmit={(event) => {
+              <form className="cart-form cart-shipping" onSubmit={(event) => {
                 event.preventDefault();
                 setCountry(new FormData(event.currentTarget).get("country"));
                 setMessage("Shipping estimate updated.");
@@ -159,7 +153,7 @@ function CartSection({ customer, cart, addToCart, decreaseQuantity, removeFromCa
                   <option>Australia</option>
                 </select>
                 <button className="wishlist-cart-button" type="submit">Calculate shipping</button>
-              </form>}
+              </form>
 
               <CouponForm coupon={coupon} />
             </div>
@@ -169,14 +163,14 @@ function CartSection({ customer, cart, addToCart, decreaseQuantity, removeFromCa
             {blocked ? <p role="alert">Remove unavailable items or reduce quantities to continue.</p> : <>
             {quote ? <dl>
               <div><dt>Subtotal</dt><dd>${quote.subtotal}</dd></div>
-              {quote.couponCode && <div><dt className="text-break">Coupon {quote.couponCode}</dt><dd>-${quote.discount}</dd></div>}
+              <div><dt className="text-break">Coupon {quote.couponCode}</dt><dd>-${quote.discount}</dd></div>
               <div><dt>Shipping</dt><dd>${quote.shipping}</dd></div>
-              {!demoMode && <div><dt>Estimate for</dt><dd className="cart-summary-country">{country}</dd></div>}
+              <div><dt>Estimate for</dt><dd className="cart-summary-country">{country}</dd></div>
               <div><dt>Total</dt><dd>${quote.total}</dd></div>
             </dl> : <dl>
               <div><dt>Subtotal</dt><dd>{formatProductPrice(subtotalCents / 100)}</dd></div>
               <div><dt>Shipping</dt><dd>{shippingCents ? formatProductPrice(shippingCents / 100) : "Free"}</dd></div>
-              {!demoMode && <div><dt>Estimate for</dt><dd className="cart-summary-country">{country}</dd></div>}
+              <div><dt>Estimate for</dt><dd className="cart-summary-country">{country}</dd></div>
               <div><dt>Total</dt><dd>{formatProductPrice((subtotalCents + shippingCents) / 100)}</dd></div>
             </dl>}
             <Link className="wishlist-cart-button" to="/checkout" state={{ country }}>
