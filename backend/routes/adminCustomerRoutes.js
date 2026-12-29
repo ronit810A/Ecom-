@@ -31,8 +31,9 @@ router.get("/", async (req, res) => {
   }
   const [[{ total }]] = await db.execute("SELECT COUNT(*) AS total FROM users" + where, args);
   const [customers] = await db.execute(
-    "SELECT " + fields + " FROM users" + where + " ORDER BY id DESC LIMIT ? OFFSET ?",
-    [...args, Number(limit), (page - 1) * limit]);
+    "SELECT " + fields + " FROM users" + where +
+      ` ORDER BY id DESC LIMIT ${Number(limit)} OFFSET ${(page - 1) * limit}`,
+    args);
   res.json({ customers, total });
 });
 

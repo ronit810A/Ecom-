@@ -159,8 +159,8 @@ router.get("/", async (req, res) => {
     args,
   );
   const [rows] = await db.execute(
-    "SELECT *" + where + " ORDER BY id DESC LIMIT ? OFFSET ?",
-    [...args, size, offset],
+    "SELECT *" + where + ` ORDER BY id DESC LIMIT ${size} OFFSET ${offset}`,
+    args,
   );
   res.json({ total, coupons: rows });
 });

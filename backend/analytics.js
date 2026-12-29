@@ -526,8 +526,8 @@ async function report(conn, type, q, r, exporting) {
       coupons: "v.coupon_id,v.code",
     };
     [rows] = await conn.execute(
-      `SELECT v.*, COUNT(*) OVER() rowCount${source} ORDER BY v.${sort} ${direction},${ties[type]} LIMIT ? OFFSET ?`,
-      [...params, limit, offset],
+      `SELECT v.*, COUNT(*) OVER() rowCount${source} ORDER BY v.${sort} ${direction},${ties[type]} LIMIT ${limit} OFFSET ${offset}`,
+      params,
     );
     total = rows[0]?.rowCount ?? 0;
     if (!rows.length && offset)
