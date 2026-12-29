@@ -5,6 +5,7 @@ function check(ok, message = "Invalid request", status = 400) {
 }
 async function transaction(work, customerId) {
   const conn = await db.getConnection();
+  let reusable = true;
   try {
     await conn.beginTransaction();
     if (customerId) {
@@ -19,10 +20,15 @@ async function transaction(work, customerId) {
     await conn.commit();
     return result;
   } catch (error) {
-    await conn.rollback();
+    try {
+      await conn.rollback();
+    } catch {
+      reusable = false;
+      conn.destroy();
+    }
     throw error;
   } finally {
-    conn.release();
+    if (reusable) conn.release();
   }
 }
 
@@ -82,7 +88,7 @@ async function releaseInventory(conn, order, actor, restore) {
   );
   if (!moves.length) return;
   const [lines] = await conn.execute(
-    "SELECT product_id,quantity FROM order_items WHERE order_id=? ORDER BY product_id",
+    "SELECT product_id,quantity FROM order_items WHERE order_id=? ORDER BY product_id FOR UPDATE",
     [order],
   );
   const conflict = "Cannot reconcile order inventory. No changes were made.";

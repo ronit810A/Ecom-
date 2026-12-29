@@ -109,6 +109,10 @@ test("isolated checkout, ownership, order management and catalog regression", as
     postalCode: "SW1A 1AA",
     country: "United Kingdom",
   };
+  for (const invalid of [
+    { city: "London\nUK" }, { phone: "123" }, { postalCode: "!!" },
+    { country: " " }, { line1: "" },
+  ]) await a("addresses", "POST", { ...address, ...invalid }, 400);
   const [first] = await a("addresses", "POST", address, 201);
   const [, second] = await a(
     "addresses",
@@ -156,6 +160,20 @@ test("isolated checkout, ownership, order management and catalog regression", as
   assert.equal(quote.shipping, "1.85");
   assert.equal(quote.total, "38.90");
   const order = { ...body, version: quote.version, key: randomUUID() };
+  await a(addr, "PUT", { ...address, country: "India", city: "Changed" });
+  await a("orders", "POST", order, 409);
+  await a(addr, "PUT", { ...address, line1: "2 Example Street", country: "India" });
+  process.env.VERCEL = "1";
+  await a("orders", "POST", order, 403);
+  delete process.env.VERCEL;
+  const localHost = process.env.DB_HOST;
+  try {
+    process.env.DB_HOST = "remote.invalid";
+    await a("orders", "POST", order, 403);
+    assert.equal((await a("orders/quote", "POST", body)).enabled, false);
+  } finally {
+    process.env.DB_HOST = localHost;
+  }
   await b("orders", "POST", order, 404);
   for (const items of [
     [],

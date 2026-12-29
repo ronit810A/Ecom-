@@ -33,6 +33,7 @@ test("registration, session lifecycle, CSRF and admin authorization", async t =>
     const origin = "https://shop.example.test";
     process.env.FRONTEND_ORIGINS = origin;
     process.env.NODE_ENV = "production";
+    process.env.CSRF_SECRET = randomBytes(32).toString("hex");
     const app = require("../server");
     let server;
     async function start() {
@@ -91,7 +92,7 @@ test("registration, session lifecycle, CSRF and admin authorization", async t =>
     await post("admin/login", login, 401);
     const response = await post("login", login, 200);
     const cookies = response.headers.getSetCookie().find(c => c.startsWith("__Host-ecom_session="));
-    for (const attr of ["HttpOnly", "SameSite=Lax", "Secure", "Max-Age=2592000"]) assert.ok(cookies.includes(attr));
+    for (const attr of ["HttpOnly", "SameSite=None", "Secure", "Max-Age=2592000"]) assert.ok(cookies.includes(attr));
     const session = jar.get("__Host-ecom_session");
     const [[row]] = await connection.query("SELECT token_hash FROM user_sessions");
     assert.deepEqual(row.token_hash, createHash("sha256").update(session).digest());

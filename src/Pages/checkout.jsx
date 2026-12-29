@@ -41,32 +41,50 @@ function Review({ ids, items, clearCart, customer }) {
     lock.current = true;
     setBusy(true);
     setMessage("");
+    const storage = "checkout-" + customer + "-" + data.version;
+    let key, order;
     try {
-      const storage = "checkout-" + customer + "-" + data.version;
-      const key = sessionStorage.getItem(storage) || crypto.randomUUID();
+      key = sessionStorage.getItem(storage) || crypto.randomUUID();
       sessionStorage.setItem(storage, key);
-      const order = await mutate("/orders", "POST", {
+    } catch {
+      setMessage("Order not sent. Checkout requires secure browser storage.");
+      lock.current = false;
+      setBusy(false);
+      return;
+    }
+    try {
+      order = await mutate("/orders", "POST", {
         ...body,
         version: data.version,
         key,
         notes,
         method,
       });
-      sessionStorage.removeItem(storage);
-      coupon.update("");
-      clearCart();
-      notifyInventoryChange();
-      navigate("/orders/" + order.id, {
-        replace: true,
-        state: { confirmation: true },
-      });
+      if (!Number.isSafeInteger(order?.id) || order.id <= 0) throw new Error();
     } catch (err) {
       if (err.status === 409) refreshProducts();
       if (err.status === 422) reload();
-      setMessage(err.message);
+      setMessage(
+        err.status >= 400 && err.status < 500
+          ? err.message
+          : "Order status unknown. Check your orders before retrying. Keep this tab open and retry with the same details.",
+      );
       lock.current = false;
       setBusy(false);
+      return;
     }
+    try {
+      sessionStorage.removeItem(storage);
+    } catch {
+      // A confirmed order remains valid if storage becomes unavailable.
+    }
+    coupon.update("");
+    clearCart();
+    notifyInventoryChange();
+    navigate("/orders/" + order.id, {
+      replace: true,
+      state: { confirmation: true },
+    });
   }
 
   return (
@@ -134,7 +152,8 @@ function Review({ ids, items, clearCart, customer }) {
       )}
       {message && (
         <p role="alert">
-          {message} <button onClick={reload}>Refresh review</button>
+          {message} <Link to="/account">My orders</Link>{" "}
+          <button onClick={reload}>Refresh review</button>
         </p>
       )}
       <button

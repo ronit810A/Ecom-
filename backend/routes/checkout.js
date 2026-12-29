@@ -51,6 +51,10 @@ function address(body) {
   fields(body, Object.keys(addressFields));
   const data = {};
   for (const [key, max] of Object.entries(addressFields)) {
+    check(
+      typeof body[key] !== "string" || !/[\r\n]/.test(body[key]),
+      "Use one line per address field",
+    );
     data[key] = string(
       key === "line2" ? (body[key] ?? "") : body[key],
       max,
@@ -68,9 +72,10 @@ function address(body) {
   );
   return data;
 }
-async function saved(conn, owner) {
+async function saved(conn, owner, locking = false) {
   const [rows] = await conn.execute(
-    "SELECT id,address,is_default FROM customer_addresses WHERE customer_id=? ORDER BY is_default DESC,id",
+    "SELECT id,address,is_default FROM customer_addresses WHERE customer_id=? ORDER BY is_default DESC,id" +
+      (locking ? " FOR UPDATE" : ""),
     [owner],
   );
   return rows;
@@ -81,7 +86,7 @@ async function changeAddress(req, res) {
   const method = req.method;
   const id = method === "POST" ? null : number(req.params.id);
   const rows = await transaction(async (conn) => {
-    const all = await saved(conn, owner);
+    const all = await saved(conn, owner, true);
     const current = all.find((row) => row.id === id);
     if (id) check(current, "Address not found", 404);
     if (method === "DELETE") {
@@ -116,7 +121,7 @@ async function changeAddress(req, res) {
           [JSON.stringify(data), Number(!!makeDefault), owner],
         );
     }
-    return saved(conn, owner);
+    return saved(conn, owner, true);
   }, owner);
   res.status(id ? 200 : 201).json(rows);
 }
@@ -127,6 +132,8 @@ addresses.delete("/:id", changeAddress);
 
 function enabled(req) {
   return (
+    !process.env.VERCEL &&
+    ["localhost", "127.0.0.1", "::1"].includes(process.env.DB_HOST) &&
     ["development", "test"].includes(process.env.NODE_ENV) &&
     process.env.ENABLE_TEST_ORDERS === "true" &&
     ["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(
@@ -176,10 +183,12 @@ async function quote(conn, owner, body, items, placing = false) {
       validId(body.shippingId) && validId(body.billingId),
       "Choose shipping and billing addresses",
     );
-    const book = await saved(conn, owner);
+    const book = await saved(conn, owner, placing);
     shippingAddress = book.find((a) => a.id === body.shippingId)?.address;
     billingAddress = book.find((a) => a.id === body.billingId)?.address;
     check(shippingAddress && billingAddress, "Address not found", 404);
+    shippingAddress = address(shippingAddress);
+    billingAddress = address(billingAddress);
   }
   const coupon = await coupons.lookup(conn, body.couponCode, placing);
   const [products] = await conn.execute(
@@ -268,9 +277,9 @@ orders.post("/", async (req, res) => {
     identity.push(coupons.code(req.body.couponCode));
   if (online) identity.push({method:"online"});
   const hash = digest(identity);
-  const result = await transaction(async (conn) => {
+  const submit = async (conn) => {
     const [[prior]] = await conn.execute(
-      "SELECT id,request_hash FROM orders WHERE customer_id=? AND request_key=?",
+      "SELECT id,request_hash FROM orders WHERE customer_id=? AND request_key=? FOR UPDATE",
       [owner, key],
     );
     if (prior) {
@@ -332,7 +341,13 @@ orders.post("/", async (req, res) => {
       await payments.insert(conn,order.insertId,owner,q.total,key);
     }
     return { id: order.insertId };
-  }, owner);
+  };
+  // Concurrent missing-key locks can deadlock with a coupon or stock lock.
+  // Retry only a database-declared deadlock, once, with the same request key.
+  const result = await transaction(submit, owner).catch((error) => {
+    if (error.code !== "ER_LOCK_DEADLOCK") throw error;
+    return transaction(submit, owner);
+  });
   res.status(result.replayed ? 200 : 201).json(result);
 });
 const transitions = {
@@ -430,6 +445,7 @@ adminOrders.get("/summary", async (req, res) => {
 });
 adminOrders.get("/:id", detail(true));
 adminOrders.patch("/:id/status", async (req, res) => {
+  check(enabled(req), "Test order management is disabled", 403);
   const id = number(req.params.id);
   fields(req.body, ["status"]);
   const { status } = req.body;
@@ -450,8 +466,6 @@ adminOrders.patch("/:id/status", async (req, res) => {
     );
     // Status changes never initiate payment or fulfillment.
     check(order.is_test, "Live fulfillment is disabled", 403);
-    if (order.payment_method === payments.method)
-      check(enabled(req), "Local test orders only", 403);
     await payments.guardOrder(conn, id, order, status);
     if (status === "Cancelled") await coupons.restore(conn, id);
     if (status === "Cancelled" || status === "Shipped") {

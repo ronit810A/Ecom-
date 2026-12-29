@@ -317,10 +317,11 @@ async function redeem(conn, c, owner, order, amount) {
     );
 }
 async function restore(conn, order) {
-  const [[entry]] = await conn.execute(
-    "SELECT coupon_id FROM coupon_redemptions WHERE order_id=?",
-    [order],
-  );
+  // The coupon ID is immutable. Take the coupon lock before updating its
+  // redemption, but confirm a snapshot miss against the locked order.
+  const sql = "SELECT coupon_id FROM coupon_redemptions WHERE order_id=?";
+  const [[snapshot]] = await conn.execute(sql, [order]);
+  const entry = snapshot || (await conn.execute(sql + " FOR UPDATE", [order]))[0][0];
   if (!entry) return;
   await lock(conn, entry.coupon_id);
   const [result] = await conn.execute(

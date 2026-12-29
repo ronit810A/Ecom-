@@ -25,7 +25,8 @@ const db = mysql.createPool({
 
     ...(useSSL && {
         ssl: {
-            rejectUnauthorized: true
+            rejectUnauthorized: true,
+            verifyIdentity: true
         }
     })
 });

@@ -10,6 +10,8 @@ const mac = (body) => createHmac("sha256", key).update(body).digest();
 function configured() {
   const e = process.env;
   return (
+    !e.VERCEL &&
+    ["localhost", "127.0.0.1", "::1"].includes(e.DB_HOST) &&
     ["development", "test"].includes(e.NODE_ENV) &&
     e.ENABLE_TEST_ORDERS === "true" &&
     e.ENABLE_TEST_PAYMENTS === "true" &&
