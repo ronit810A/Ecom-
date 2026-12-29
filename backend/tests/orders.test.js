@@ -279,6 +279,40 @@ test("isolated checkout, ownership, order management and catalog regression", as
   await conn.query("UPDATE orders SET is_test=1");
   if (process.env.CHECKOUT_BROWSER)
     await require("./orders.browser")({ origin, password, pid, conn, admin });
+  // The pool is already bound to the isolated local fixture.
+  const env = process.env;
+  try {
+    process.env = { ...env, NODE_ENV: "production", VERCEL: "1",
+      VERCEL_ENV: "preview", DB_HOST: "fixture.tidbcloud.com", DB_NAME: "ecom",
+      ENABLE_TEST_ORDERS: "false", ENABLE_TEST_PAYMENTS: "false", ENABLE_LIVE_COD: "true" };
+    const small = { ...body, items: [item(1)] };
+    const review = () => a("orders/quote", "POST", small);
+    assert.equal((await review()).liveCod, false);
+    process.env.VERCEL_ENV = "production";
+    const current = await review();
+    assert.equal(current.liveCod, true);
+    assert.equal(current.online, false);
+    assert.equal(current.enabled, false);
+    const cod = { ...small, key: randomUUID(), method: "cod", version: current.version };
+    await a("orders", "POST", cod, 403);
+    cod.liveCod = true;
+    await a("orders", "POST", { ...cod, method: "online" }, 403);
+    const stock = async () => (await conn.query("SELECT stock FROM products WHERE id=?", [pid]))[0][0].stock;
+    const initial = await stock();
+    const placed = await a("orders", "POST", cod, 201);
+    assert.equal((await a("orders", "POST", cod)).id, placed.id);
+    const live = await a("orders/" + placed.id);
+    assert.equal(live.is_test, 0);
+    assert.equal(live.payment_method, "Cash on Delivery");
+    assert.equal(live.payment_status, "Unpaid");
+    assert.equal(await stock(), initial - 1);
+    await admin("admin/orders/" + placed.id + "/status", "PATCH", { status: "Cancelled" });
+    assert.equal(await stock(), initial);
+    delete process.env.ENABLE_LIVE_COD;
+    await a("orders", "POST", cod, 403);
+  } finally {
+    process.env = env;
+  }
   await a(addr, "PUT", { ...address, line1: "Different" });
   assert.equal((await a(addr, "DELETE", {}))[0].is_default, 1);
   await conn.execute(

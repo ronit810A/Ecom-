@@ -37,9 +37,9 @@ export function Details({ id, admin, back }) {
   async function change(status) {
     if (
       !window.confirm(
-        "Simulate " +
+        (order.is_test ? "Simulate " : "Set status to ") +
           status +
-          " for test order " +
+          (order.is_test ? " for test order " : " for order ") +
           order.order_number +
           "?" +
           (status === "Cancelled"
@@ -137,7 +137,7 @@ export function Details({ id, admin, back }) {
           </p>
           {order.notes && <p>Notes &middot; {order.notes}</p>}
           {message && <p role="alert">{message}</p>}
-          {admin && !!order.is_test && (
+          {admin && (!!order.is_test || order.payment_method === "Cash on Delivery") && (
             <div className="d-flex flex-wrap gap-2">
               {order.next.map((status) => (
                 <button
@@ -146,7 +146,7 @@ export function Details({ id, admin, back }) {
                   disabled={busy}
                   onClick={() => change(status)}
                 >
-                  Simulate {status}
+                  {order.is_test ? "Simulate " : ""}{status}
                 </button>
               ))}
             </div>
@@ -163,7 +163,7 @@ export function OrderPage() {
   const { user, loading, error } = useAuth();
   return (
     <main className="container navigation-page">
-      <h1>{state?.confirmation ? "Test order recorded" : "Order details"}</h1>
+      <h1>{state?.confirmation ? (state.liveCod ? "Order placed" : "Test order recorded") : "Order details"}</h1>
       <section className="navigation-panel checkout-review">
         {loading || error ? (
           <p>{error || "Checking session..."}</p>

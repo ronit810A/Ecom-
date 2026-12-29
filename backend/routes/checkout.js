@@ -130,6 +130,13 @@ addresses.put("/:id", changeAddress);
 addresses.patch("/:id/default", changeAddress);
 addresses.delete("/:id", changeAddress);
 
+function liveCod() {
+  const e = process.env;
+  return e.VERCEL === "1" && e.VERCEL_ENV === "production" &&
+    e.NODE_ENV === "production" && e.ENABLE_LIVE_COD === "true" &&
+    e.DB_NAME === "ecom" && /\.tidbcloud\.com$/i.test(e.DB_HOST || "") &&
+    e.ENABLE_TEST_ORDERS !== "true" && e.ENABLE_TEST_PAYMENTS !== "true";
+}
 function enabled(req) {
   return (
     !process.env.VERCEL &&
@@ -255,11 +262,16 @@ orders.post("/quote", async (req, res) => {
   const result = await transaction((conn) =>
     quote(conn, req.user.id, req.body, items),
   );
-  res.json({ ...result, enabled: enabled(req), online: enabled(req) && payments.provider.configured() });
+  const live = liveCod();
+  // Older clients label every submission as a test. Keep their button disabled.
+  res.json({ ...result, liveCod: live, enabled: enabled(req), online: enabled(req) && payments.provider.configured() });
 });
 orders.post("/", async (req, res) => {
-  check(enabled(req), "Order placement is disabled", 403);
-  fields(req.body, [...quoteFields, "key", "notes", "version", "method"]);
+  const live = liveCod();
+  check(live || enabled(req), "Order placement is disabled", 403);
+  fields(req.body, [...quoteFields, "key", "notes", "version", "method", "liveCod"]);
+  check(live ? req.body.liveCod === true && req.body.method === "cod"
+    : req.body.liveCod === undefined, "Refresh checkout to confirm the order type.", 403);
   const online = req.body.method === "online";
   check(online || req.body.method === undefined || req.body.method === "cod");
   if (online) check(payments.provider.configured(), "Test payments disabled", 403);
@@ -273,6 +285,7 @@ orders.post("/", async (req, res) => {
   const owner = req.user.id;
   const items = cart(req.body.items);
   const identity = [items, shippingId, billingId, notes, version];
+  if (live) identity.push({ liveCod: true });
   if (req.body.couponCode !== undefined)
     identity.push(coupons.code(req.body.couponCode));
   if (online) identity.push({method:"online"});
@@ -297,7 +310,7 @@ orders.post("/", async (req, res) => {
       409,
     );
     const [order] = await conn.execute(
-      "INSERT INTO orders (order_number,customer_id,request_key,request_hash,subtotal,shipping,discount,total,shipping_address,billing_address,notes,is_test) VALUES (?,?,?,?,?,?,?,?,?,?,?,1)",
+      "INSERT INTO orders (order_number,customer_id,request_key,request_hash,subtotal,shipping,discount,total,shipping_address,billing_address,notes,is_test) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
       [
         "EC-" + randomUUID().replaceAll("-", "").slice(0, 16).toUpperCase(),
         owner,
@@ -310,6 +323,7 @@ orders.post("/", async (req, res) => {
         JSON.stringify(q.shippingAddress),
         JSON.stringify(q.billingAddress),
         notes,
+        live ? 0 : 1,
       ],
     );
     for (const line of q.lines) {
@@ -445,7 +459,8 @@ adminOrders.get("/summary", async (req, res) => {
 });
 adminOrders.get("/:id", detail(true));
 adminOrders.patch("/:id/status", async (req, res) => {
-  check(enabled(req), "Test order management is disabled", 403);
+  const live = liveCod();
+  check(live || enabled(req), "Order management is disabled", 403);
   const id = number(req.params.id);
   fields(req.body, ["status"]);
   const { status } = req.body;
@@ -465,7 +480,8 @@ adminOrders.patch("/:id/status", async (req, res) => {
       409,
     );
     // Status changes never initiate payment or fulfillment.
-    check(order.is_test, "Live fulfillment is disabled", 403);
+    check(live ? order.is_test === 0 && order.payment_method === "Cash on Delivery"
+      : order.is_test === 1, "Order management is disabled for this order", 403);
     await payments.guardOrder(conn, id, order, status);
     if (status === "Cancelled") await coupons.restore(conn, id);
     if (status === "Cancelled" || status === "Shipped") {
@@ -476,4 +492,4 @@ adminOrders.patch("/:id/status", async (req, res) => {
   res.json({ status });
 });
 
-module.exports = { fields, number, enabled, addresses, orders, adminOrders, customerOnly, saved };
+module.exports = { fields, number, enabled, liveCod, addresses, orders, adminOrders, customerOnly, saved };

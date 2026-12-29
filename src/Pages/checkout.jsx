@@ -59,6 +59,7 @@ function Review({ ids, items, clearCart, customer }) {
         key,
         notes,
         method,
+        liveCod: data.liveCod || undefined,
       });
       if (!Number.isSafeInteger(order?.id) || order.id <= 0) throw new Error();
     } catch (err) {
@@ -83,7 +84,7 @@ function Review({ ids, items, clearCart, customer }) {
     notifyInventoryChange();
     navigate("/orders/" + order.id, {
       replace: true,
-      state: { confirmation: true },
+      state: { confirmation: true, liveCod: data.liveCod },
     });
   }
 
@@ -121,7 +122,9 @@ function Review({ ids, items, clearCart, customer }) {
           onChange={(e) => setNotes(e.target.value)}
         />
       </label>
-      {data.online ? (
+      {data.liveCod ? (
+        <p>Cash on Delivery &middot; Pay ${data.total} USD on delivery.</p>
+      ) : data.online ? (
         <label>
           Payment method (test mode)
           <select
@@ -140,12 +143,12 @@ function Review({ ids, items, clearCart, customer }) {
       ) : (
         <p>Cash on Delivery &middot; Test only.</p>
       )}
-      <p>
+      {!data.liveCod && <p>
         No money or delivery. This changes inventory.
         {method === "online" &&
           " A local admin simulates the result. Stock and coupons are reserved for 15 minutes."}
-      </p>
-      {!data.enabled && (
+      </p>}
+      {!data.enabled && !data.liveCod && (
         <p role="status">
           Order placement is disabled outside local test mode.
         </p>
@@ -159,13 +162,13 @@ function Review({ ids, items, clearCart, customer }) {
       <button
         className="wishlist-cart-button"
         disabled={
-          !data.enabled ||
+          (!data.enabled && !data.liveCod) ||
           busy ||
           (method === "online" && (!data.online || Number(data.total) === 0))
         }
         onClick={place}
       >
-        {busy ? "Submitting..." : "Place test order"}
+        {busy ? "Submitting..." : data.liveCod ? "Place COD order" : "Place test order"}
       </button>
     </>
   );

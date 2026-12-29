@@ -104,6 +104,7 @@ app.get("/health/ready", async (req, res) => {
 
   try {
     await db.query("SELECT 1");
+    res.set("X-Live-COD", String(require("./routes/checkout").liveCod()));
     res.json({ ready: true });
   } catch {
     res.status(503).json({ ready: false });
