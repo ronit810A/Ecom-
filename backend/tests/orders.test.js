@@ -260,6 +260,11 @@ test("isolated checkout, ownership, order management and catalog regression", as
     status: "Cancelled",
   });
   assert.equal((await admin("admin/orders?limit=1&page=2")).orders[0].id, id);
+  assert.equal((await a("orders?limit=1&page=2")).orders[0].id, id);
+  for (const invalid of ["limit=101", "page=0", "limit=1%20OFFSET%201", "page=1.5"]) {
+    await admin("admin/orders?" + invalid, "GET", undefined, 400);
+    await a("orders?" + invalid, "GET", undefined, 400);
+  }
   const customer = "admin/customers/" + owner;
   const stats = await admin(customer);
   assert.equal(stats.totalOrders, 2);

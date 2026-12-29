@@ -417,13 +417,16 @@ function list(admin) {
       "SELECT COUNT(*) AS total" + from + where,
       args,
     );
+    // mysql2 binds JS numbers as doubles, which TiDB can reject in LIMIT.
+    // Both values come from bounded positive integers parsed by number().
+    const offset = (page - 1) * limit;
     const [rows] = await db.execute(
       "SELECT " +
         columns +
         from +
         where +
-        " ORDER BY o.id DESC LIMIT ? OFFSET ?",
-      [...args, limit, (page - 1) * limit],
+        ` ORDER BY o.id DESC LIMIT ${limit} OFFSET ${offset}`,
+      args,
     );
     res.json({ orders: rows, total });
   };
